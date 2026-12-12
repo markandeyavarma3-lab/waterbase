@@ -68,9 +68,9 @@ try {
  * cost. If a GA4 config tag for it also exists inside GTM (GTM-NSS2B9BN), it
  * must be removed there too — this file cannot reach it.
  *
- * GTM itself loads separately, from the <head> in app/layout.tsx; the CTA
- * events it receives are pushed by lib/analytics.ts. See docs/gtm-cta-events.md
- * for why Ads conversions are fired here and NOT also as GTM tags.
+ * GTM (GTM-NSS2B9BN) is no longer loaded: its container was empty and was
+ * removed from app/layout.tsx on 2026-12-12. lib/analytics.ts still pushes CTA
+ * events to dataLayer, which is harmless and ready if GTM is ever restored.
  */
 export function AnalyticsTags() {
   const ids = [

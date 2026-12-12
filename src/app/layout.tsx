@@ -85,34 +85,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${archivo.variable} ${logoFont.variable}`}>
       <head>
-        {/* Consent defaults FIRST — GTM and gtag.js both read the consent state
-            that exists when they initialise. See analytics-tags.tsx. */}
+        {/* Consent defaults FIRST — gtag.js reads the consent state that exists
+            when it initialises. See analytics-tags.tsx.
+            Google Tag Manager (GTM-NSS2B9BN) was removed on 2026-12-12: its
+            published container had no tags or triggers, so it only cost phones
+            an extra ~100 KB script in <head>. GA4 and Ads load via gtag.js in
+            <AnalyticsTags />. To bring GTM back, restore this snippet from git. */}
         <ConsentDefaults />
-        {/* Google Tag Manager — straight after consent defaults. Inline rather
-            than @next/third-parties' <GoogleTagManager>, because that component
-            gives no control over ordering relative to the consent script. */}
-        {/* eslint-disable-next-line @next/next/next-script-for-ga -- ordering after ConsentDefaults is the point; see above */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${siteConfig.gtmId}');`,
-          }}
-        />
       </head>
       <body className="living-mesh antialiased">
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${siteConfig.gtmId}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-          />
-        </noscript>
         <LocalBusinessJsonLd />
         <ConversionTracker />
         <RouteProgress />

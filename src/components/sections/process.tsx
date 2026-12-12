@@ -29,10 +29,15 @@ const LAYOUT: { x: number; y: number; wide: boolean }[] = [
   { x: 71, y: 88, wide: true }, { x: 29, y: 91, wide: true },
 ];
 
-/** Smooth curve through every point (Catmull-Rom → cubic Bézier), in a 1000×1000 box. */
+/**
+ * Smooth curve through every point (Catmull-Rom → cubic Bézier), in a 1000×1000
+ * box. Also returns each segment as its own standalone path, so the length up to
+ * every card can be measured exactly with one cheap call per segment.
+ */
 function snakePath(pts: { x: number; y: number }[]) {
   const p = pts.map(({ x, y }) => [x * 10, y * 10]);
   let d = `M${p[0][0]},${p[0][1]}`;
+  const segments: string[] = [];
   for (let i = 0; i < p.length - 1; i++) {
     const p0 = p[i - 1] ?? p[i];
     const p1 = p[i];
@@ -40,9 +45,11 @@ function snakePath(pts: { x: number; y: number }[]) {
     const p3 = p[i + 2] ?? p2;
     const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
     const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+    const curve = `C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+    d += ` ${curve}`;
+    segments.push(`M${p1[0]},${p1[1]} ${curve}`);
   }
-  return d;
+  return { d, segments };
 }
 
 /**
@@ -63,7 +70,7 @@ export function Process() {
   const maskRef = useRef<SVGPathElement>(null);
   const dropRef = useRef<HTMLSpanElement>(null);
   const [reached, setReached] = useState(0);
-  const d = useMemo(() => snakePath(LAYOUT), []);
+  const { d, segments } = useMemo(() => snakePath(LAYOUT), []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -73,23 +80,24 @@ export function Process() {
     const drop = dropRef.current;
     if (!stage || !track || !fill || !mask || !drop) return;
 
-    // Measured on the track, which has no pathLength attribute: browsers
-    // disagree on whether getPointAtLength honours pathLength.
-    const total = track.getTotalLength();
-    const SAMPLES = 600;
-    const marks = LAYOUT.map(({ x, y }) => {
-      let best = 0;
-      let bestDist = Infinity;
-      for (let s = 0; s <= SAMPLES; s++) {
-        const pt = track.getPointAtLength((s / SAMPLES) * total);
-        const dist = (pt.x - x * 10) ** 2 + (pt.y - y * 10) ** 2;
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = s / SAMPLES;
-        }
-      }
-      return best;
+    // Where each card sits along the pipe (0..1). The curve passes exactly
+    // through every card centre, so card i is at the summed length of the
+    // segments before it. One getTotalLength per segment (8 calls) replaces
+    // nearest-point sampling (~5,400 getPointAtLength calls), which froze
+    // mid-range phones for ~2 s on load. Measured on a temporary path inside
+    // the same SVG with no pathLength attribute: browsers disagree on whether
+    // pathLength is honoured, and some won't measure a detached element.
+    const probe = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    probe.setAttribute("fill", "none");
+    track.parentNode?.appendChild(probe);
+    const lengths = segments.map((seg) => {
+      probe.setAttribute("d", seg);
+      return probe.getTotalLength();
     });
+    probe.remove();
+    const total = lengths.reduce((a, b) => a + b, 0) || track.getTotalLength();
+    let run = 0;
+    const marks = [0, ...lengths.map((l) => (run += l) / total)];
 
     let W = stage.offsetWidth;
     let H = stage.offsetHeight;
@@ -142,7 +150,7 @@ export function Process() {
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [segments]);
 
   return (
     <div
