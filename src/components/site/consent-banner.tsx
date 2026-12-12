@@ -96,30 +96,43 @@ export function ConsentBanner() {
       role="dialog"
       aria-label="Cookie consent"
       // Never cover a conversion path while it is on screen:
-      // - bottom-[4.5rem] below md clears the sticky Call/WhatsApp bar;
-      // - the right gutter (below lg) clears the floating WhatsApp button,
-      //   which sits bottom-right on every page. From lg up the banner is a
-      //   centred 48rem card and can no longer reach it.
-      className="fixed inset-x-0 bottom-[4.5rem] z-[90] animate-[consent-in_0.4s_cubic-bezier(0.16,1,0.3,1)_both] pb-2 pl-3 pr-[5.25rem] motion-reduce:animate-none sm:pr-[5.75rem] md:bottom-0 md:pb-4 md:pl-4 lg:px-4"
+      // - below md it is one slim strip sitting just above the sticky
+      //   Call/WhatsApp bar (bottom-[calc(3.5rem+safe-area)]), short text, so it
+      //   no longer hides half a phone screen. The floating WhatsApp button is
+      //   not shown on phones, so no right gutter is needed there;
+      // - md to lg: the right gutter clears the floating WhatsApp button,
+      //   bottom-right on every page. From lg up the banner is a centred 48rem
+      //   card and can no longer reach it.
+      className="fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom,0px))] z-[90] animate-[consent-in_0.4s_cubic-bezier(0.16,1,0.3,1)_both] px-2 pb-1.5 motion-reduce:animate-none md:bottom-0 md:pb-4 md:pl-4 md:pr-[5.75rem] lg:px-4"
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-lift backdrop-blur sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-        <p className="flex-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+      <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-lift backdrop-blur md:gap-4 md:rounded-2xl md:p-5">
+        <p className="flex-1 text-[0.7rem] leading-snug text-muted-foreground md:text-sm md:leading-relaxed">
           {/* Encourages Accept, but stays true: these cookies are analytics and ad
               measurement — they don't make the site faster, so it must not say so.
-              Consent obtained with a misleading reason isn't valid consent (DPDP). */}
-          <span className="font-semibold text-foreground">Help us improve this website.</span>{" "}
-          We use cookies to understand what our visitors look for, so we can make the site more
-          useful for you. Please tap Accept — the site works the same if you decline.{" "}
+              Consent obtained with a misleading reason isn't valid consent (DPDP).
+              Phones get a one-line version of the same notice. */}
+          <span className="md:hidden">
+            We use cookies to improve this site.{" "}
+          </span>
+          <span className="hidden md:inline">
+            <span className="font-semibold text-foreground">Help us improve this website.</span>{" "}
+            We use cookies to understand what our visitors look for, so we can make the site more
+            useful for you. Please tap Accept — the site works the same if you decline.{" "}
+          </span>
           <Link href="/privacy" className="font-medium text-brand-green hover:underline">
-            Privacy Policy
+            Privacy<span className="hidden md:inline"> Policy</span>
           </Link>
         </p>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 gap-1.5 md:gap-2">
           <Button variant="outline" size="sm" onClick={() => choose("denied")}>
             Decline
           </Button>
           <Button size="sm" onClick={() => choose("granted")}>
-            Accept &amp; continue
+            {/* One wrapping span: the Button is a flex box with a gap, which
+                would otherwise add a second space before "& continue". */}
+            <span>
+              Accept<span className="hidden md:inline"> &amp; continue</span>
+            </span>
           </Button>
         </div>
       </div>

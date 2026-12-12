@@ -34,6 +34,10 @@ const REPLIES: { icon: LucideIcon; label: string; message: string }[] = [
  * Floating WhatsApp button that opens a small menu of quick replies, each a
  * wa.me link with a pre-filled message. The conversion fires when a reply is
  * chosen (it is the link that opens WhatsApp), not when the menu opens.
+ *
+ * Tablet and desktop only (md and up). On phones the sticky Call / WhatsApp bar
+ * already has a WhatsApp button, and two WhatsApp buttons on one small screen
+ * was clutter that also covered page content.
  */
 export function WhatsAppFloat() {
   const [open, setOpen] = useState(false);
@@ -54,7 +58,7 @@ export function WhatsAppFloat() {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="wa-float fixed z-[70] flex flex-col items-end">
+    <div ref={rootRef} className="wa-float fixed z-[70] hidden flex-col items-end md:flex">
       {open ? (
         <div
           id="wa-menu"
