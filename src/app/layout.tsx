@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Archivo, Outfit } from "next/font/google";
+import { Inter, Archivo, Outfit, Noto_Sans_Telugu, Noto_Sans_Devanagari } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { siteConfig } from "@/lib/site-config";
@@ -30,6 +30,12 @@ const logoFont = Outfit({
   display: "swap",
   weight: ["600", "700"],
 });
+
+// Telugu and Hindi (homepage language switch). Not preloaded: next/font gives
+// each a unicode-range, so the browser fetches one only when text in that
+// script is actually on screen. English-only visitors download neither.
+const telugu = Noto_Sans_Telugu({ subsets: ["telugu"], variable: "--font-telugu", display: "swap", preload: false });
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -83,7 +89,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${archivo.variable} ${logoFont.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${archivo.variable} ${logoFont.variable} ${telugu.variable} ${devanagari.variable}`}>
       <head>
         {/* Consent defaults FIRST — gtag.js reads the consent state that exists
             when it initialises. See analytics-tags.tsx.

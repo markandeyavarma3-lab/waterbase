@@ -14,6 +14,7 @@ import { Wordmark } from "@/components/site/wordmark";
 import { WaveBackdrop } from "@/components/site/wave-divider";
 import { StatusTab } from "@/components/site/status-tab";
 import { HangingCallDrop } from "@/components/site/hanging-call-drop";
+import { LanguageSwitch } from "@/components/site/languageswitch";
 import { NAV_LINKS, SOLUTION_LINKS } from "@/lib/nav";
 
 /** Scroll distance over which the bar settles from its "at top" to "scrolled" state. */
@@ -217,6 +218,7 @@ export function Header() {
             </Link>
           </div>
 
+          <div className="flex shrink-0 items-center gap-2 xl:gap-3">
           <nav aria-label="Main navigation" className="ml-4 hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-2">
             {NAV_LINKS.map((l) => (
               <Link
@@ -229,17 +231,24 @@ export function Header() {
               </Link>
             ))}
           </nav>
+          {/* Only the homepage is translated so far, so the switch shows there only.
+              Phones and tablets: inside the bar. Laptops: the bar is full (wordmark
+              + six links), so it sits under the bar's right end instead. */}
+          {pathname === "/" ? <LanguageSwitch className="lg:hidden" /> : null}
+          </div>
         </div>
         <HangingCallDrop />
         </div>
         {pathname === "/" ? (
           <div
             className={cn(
-              "relative -mt-px flex justify-center transition-[opacity,transform] duration-300",
+              "relative mx-auto -mt-px flex max-w-6xl justify-center transition-[opacity,transform] duration-300",
               atTop ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
             )}
           >
             <StatusTab />
+            {/* right edge lines up with the bar's end (call drop is 3.25rem + 0.75rem gap) */}
+            <LanguageSwitch className="absolute right-16 top-2 hidden shadow-soft lg:flex" />
           </div>
         ) : null}
       </div>

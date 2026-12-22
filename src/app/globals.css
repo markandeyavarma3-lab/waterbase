@@ -6,8 +6,10 @@
 
 @theme inline {
   /* Fonts — wired to the variables set in layout.tsx */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  /* Latin face first; Telugu / Devanagari glyphs fall through to their own
+     face, so mixed text ("KSB పంపులు") renders each script in its font. */
+  --font-sans: var(--font-inter), var(--font-telugu), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-telugu), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
 
   /* Radius scale */
   --radius-sm: calc(var(--radius) - 4px);
@@ -1422,4 +1424,44 @@
       min-height: 44px;
     }
   }
+}
+/* ── Telugu / Hindi (homepage language switch) ──
+   Indic scripts stack vowel signs above and below the letter, so the tight
+   Latin display leading clips them, and negative tracking breaks conjuncts.
+   Applies only while <html lang> is te/hi, which is the homepage only. */
+:root:lang(te) :is(h1, h2, h3, .font-display),
+:root:lang(hi) :is(h1, h2, h3, .font-display) {
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+:root:lang(te) p,
+:root:lang(hi) p {
+  line-height: 1.75;
+}
+
+/* ── Story hero (storyhero.tsx) ──
+   Title lines slide up out of a mask; landscape layers rise into place.
+   CSS, not GSAP, so the first screen animates without waiting for JS. The
+   mask is padded so Telugu / Hindi vowel signs above and below are not clipped. */
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+.hero-line-in {
+  display: block;
+  animation: hero-line-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes hero-line-up {
+  from { transform: translateY(108%) rotate(2.5deg); }
+  to   { transform: none; }
+}
+.scene-rise { animation: scene-rise 1.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes scene-rise {
+  from { transform: translateY(10%); }
+  to   { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-line-in, .scene-rise { animation: none; }
 }

@@ -6,6 +6,7 @@ import { Header } from "@/components/site/header";
 import { StickyCallBar } from "@/components/site/sticky-call-bar";
 import { WhatsAppFloat } from "@/components/site/whatsapp-float";
 import { CallbackDialogProvider } from "@/components/site/callback-dialog";
+import { LanguageProvider } from "@/components/site/languageprovider";
 
 export function SiteChrome({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const pathname = usePathname();
@@ -13,6 +14,8 @@ export function SiteChrome({ children, footer }: { children: ReactNode; footer: 
     return <>{children}</>;
   }
   return (
+    // Only the homepage is translated so far (stage 1 of the story rebuild).
+    <LanguageProvider enabled={pathname === "/"}>
     <CallbackDialogProvider>
       <a
         href="#main"
@@ -30,5 +33,6 @@ export function SiteChrome({ children, footer }: { children: ReactNode; footer: 
       <StickyCallBar />
       <WhatsAppFloat />
     </CallbackDialogProvider>
+    </LanguageProvider>
   );
 }

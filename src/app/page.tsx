@@ -1,4 +1,4 @@
-import { Hero } from "@/components/sections/hero";
+import { StoryHero } from "@/components/sections/storyhero";
 import { EndToEnd } from "@/components/sections/end-to-end";
 import { Crops } from "@/components/sections/crops";
 import { Clients } from "@/components/sections/clients";
@@ -20,8 +20,8 @@ export const metadata: Metadata = pageMeta({
 export default function Home() {
   return (
     <div className="theme-warm">
-      {/* Intro */}
-      <Hero />
+      {/* Intro — story rebuild, stage 1: layered fields + language switch */}
+      <StoryHero />
 
       {/* Part 1 — Commercial & large-scale irrigation */}
       <EndToEnd />

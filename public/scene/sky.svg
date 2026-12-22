@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0" stop-color="#9FD3F0"/><stop offset="0.5" stop-color="#CBE8F6"/>
+     <stop offset="0.7" stop-color="#F6EAD6"/><stop offset="1" stop-color="#FCE2C0"/>
+   </linearGradient>
+   <radialGradient id="glow"><stop offset="0" stop-color="#FFE6BA" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE6BA" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="900" fill="url(#sky)"/>
+   <circle cx="860" cy="520" r="300" fill="url(#glow)"/>
+   <circle cx="860" cy="520" r="58" fill="#FFE2B0"/>
+   <g fill="#FFFFFF" opacity="0.78">
+    <ellipse cx="260" cy="190" rx="84" ry="26.4"/>
+    <ellipse cx="214.4" cy="178" rx="40.8" ry="26.4"/>
+    <ellipse cx="284" cy="166" rx="48" ry="33.6"/>
+  </g><g fill="#FFFFFF" opacity="0.78">
+    <ellipse cx="1240" cy="140" rx="70" ry="22"/>
+    <ellipse cx="1202" cy="130" rx="34" ry="22"/>
+    <ellipse cx="1260" cy="120" rx="40" ry="28"/>
+  </g><g fill="#FFFFFF" opacity="0.78">
+    <ellipse cx="720" cy="260" rx="52.5" ry="16.5"/>
+    <ellipse cx="691.5" cy="252.5" rx="25.5" ry="16.5"/>
+    <ellipse cx="735" cy="245" rx="30" ry="21"/>
+  </g><g fill="#FFFFFF" opacity="0.78">
+    <ellipse cx="1480" cy="300" rx="49" ry="15.399999999999999"/>
+    <ellipse cx="1453.4" cy="293" rx="23.799999999999997" ry="15.399999999999999"/>
+    <ellipse cx="1494" cy="286" rx="28" ry="19.599999999999998"/>
+  </g></svg>
