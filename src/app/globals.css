@@ -10,6 +10,7 @@
      face, so mixed text ("KSB పంపులు") renders each script in its font. */
   --font-sans: var(--font-inter), var(--font-telugu), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo), var(--font-telugu), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), var(--font-telugu), var(--font-devanagari), Georgia, serif;
 
   /* Radius scale */
   --radius-sm: calc(var(--radius) - 4px);
@@ -112,6 +113,9 @@
   --color-water-deep: #2B4F5C;  /* primary text on light ground */
   --color-water-mid: #1F6376;   /* primary action, dark sections */
   --color-water-soft: #EEF5F3;  /* light section ground */
+  --color-cream: #FBF6EC;        /* story homepage ground (warm paper) */
+  --color-cream-deep: #F3EADA;
+  --color-night: #0A1B27;        /* story homepage night sky */
 
   /* ── Section tints — the four elements, at whisper strength ───
      Sections alternate through water / crop / soil / early sun so the page
@@ -1429,10 +1433,20 @@
    Indic scripts stack vowel signs above and below the letter, so the tight
    Latin display leading clips them, and negative tracking breaks conjuncts.
    Applies only while <html lang> is te/hi, which is the homepage only. */
-:root:lang(te) :is(h1, h2, h3, .font-display),
-:root:lang(hi) :is(h1, h2, h3, .font-display) {
+:root:lang(te) :is(h1, h2, h3, .font-display, .font-serif),
+:root:lang(hi) :is(h1, h2, h3, .font-display, .font-serif),
+:root:lang(te) :is(h1, h2, h3) *,
+:root:lang(hi) :is(h1, h2, h3) * {
   line-height: 1.3;
   letter-spacing: normal;
+}
+/* Small-capital kickers: Indic scripts have no capitals, and wide tracking
+   pulls the parts of each letter apart. */
+:root:lang(te) .kicker,
+:root:lang(hi) .kicker {
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 0.85rem;
 }
 :root:lang(te) p,
 :root:lang(hi) p {
@@ -1465,3 +1479,57 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-line-in, .scene-rise { animation: none; }
 }
+
+/* ── Story homepage: texture, word band, drip line, sunrise ── */
+
+/* Fine paper grain over the drawn landscape, so flat vector colour reads as
+   painted. One small tile, repeated; plain alpha, no blend mode, so it costs
+   nothing while the layers move underneath. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.2 0 0 0 0 0.14 1.6 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Word band under the hero: two copies of the list side by side, sliding left
+   by exactly one copy, so the loop has no seam. */
+.word-band {
+  animation: marquee-left 48s linear infinite;
+}
+
+/* Drip section: tall and pinned only when the scroll animation runs
+   (storydrip.tsx sets data-play). Otherwise it is an ordinary section
+   showing the grown field. */
+.storydrip[data-play="on"] { height: 240svh; }
+.storydrip[data-play="on"] .storydrip-stick {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+}
+.plant-bounce { animation: plant-bounce 0.7s cubic-bezier(0.3, 1.6, 0.5, 1); transform-origin: 50% 100%; }
+@keyframes plant-bounce {
+  0%   { transform: scale(1, 1); }
+  30%  { transform: scale(1.08, 0.9) rotate(-4deg); }
+  60%  { transform: scale(0.96, 1.06) rotate(3deg); }
+  100% { transform: none; }
+}
+
+/* Sunrise numbers: same pattern, tall and pinned only while animating. */
+.storysun[data-play="on"] { height: 260svh; }
+.storysun[data-play="on"] .storysun-stick {
+  position: sticky;
+  top: 0;
+}
+.star-twinkle { animation: star-twinkle 3.4s ease-in-out infinite; }
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50%      { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-band, .plant-bounce, .star-twinkle { animation: none; }
+}
+

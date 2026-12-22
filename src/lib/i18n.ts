@@ -6,7 +6,8 @@
  * A missing key falls back to English, never to the key name, so a half
  * translated section still reads correctly.
  *
- * Only the homepage uses this so far (stage 1: the hero). Brand names (Jain,
+ * Only the homepage uses this so far: the story sections at the top (hero,
+ * word band, drip line, sunrise numbers). Brand names (Jain,
  * KSB, Netafim) and figures stay in English and Latin digits in every language,
  * which is how farmers see them on the products themselves.
  */
@@ -47,6 +48,24 @@ const en = {
   "stats.projects": "Corporate projects",
   "stats.districts": "Districts served",
   "stats.states": "States served",
+
+  // Word band under the hero
+  "band.drip": "Drip irrigation",
+  "band.sprinklers": "Sprinklers",
+  "band.pumps": "KSB pumps",
+  "band.pipes": "Pipes & fittings",
+  "band.landscapes": "Landscapes",
+  "band.subsidy": "APMIP subsidy",
+
+  // Drip line section
+  "drip.kicker": "Drip irrigation",
+  "drip.title.1": "Water at the root,",
+  "drip.title.2": "drop by drop.",
+  "drip.sub":
+    "A dripper at every plant puts water and fertiliser straight at the root, so less is lost to the sun and the weeds.",
+
+  // Sunrise numbers: read by screen readers only, the section shows no sentence
+  "stats.title": "Waterbase in numbers",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -71,6 +90,21 @@ const te: Dict = {
   "stats.projects": "కార్పొరేట్ ప్రాజెక్టులు",
   "stats.districts": "జిల్లాల్లో సేవలు",
   "stats.states": "రాష్ట్రాల్లో సేవలు",
+
+  "band.drip": "డ్రిప్ ఇరిగేషన్",
+  "band.sprinklers": "స్ప్రింక్లర్లు",
+  "band.pumps": "KSB పంపులు",
+  "band.pipes": "పైపులు & ఫిట్టింగ్‌లు",
+  "band.landscapes": "ల్యాండ్‌స్కేపింగ్",
+  "band.subsidy": "APMIP సబ్సిడీ",
+
+  "drip.kicker": "డ్రిప్ ఇరిగేషన్",
+  "drip.title.1": "ప్రతి మొక్క వేరుకే నీరు,",
+  "drip.title.2": "చుక్క చుక్కగా.",
+  "drip.sub":
+    "ప్రతి మొక్క దగ్గర ఉండే డ్రిప్పర్ నీటిని, ఎరువును నేరుగా వేరుకే అందిస్తుంది. ఎండకు ఆవిరై, కలుపు మొక్కలకు పోయే నీరు తగ్గుతుంది.",
+
+  "stats.title": "సంఖ్యల్లో వాటర్‌బేస్",
 };
 
 const hi: Dict = {
@@ -92,6 +126,21 @@ const hi: Dict = {
   "stats.projects": "कॉर्पोरेट प्रोजेक्ट",
   "stats.districts": "ज़िलों में सेवा",
   "stats.states": "राज्यों में सेवा",
+
+  "band.drip": "ड्रिप सिंचाई",
+  "band.sprinklers": "स्प्रिंकलर",
+  "band.pumps": "KSB पंप",
+  "band.pipes": "पाइप और फिटिंग",
+  "band.landscapes": "लैंडस्केपिंग",
+  "band.subsidy": "APMIP सब्सिडी",
+
+  "drip.kicker": "ड्रिप सिंचाई",
+  "drip.title.1": "हर पौधे की जड़ तक पानी,",
+  "drip.title.2": "बूँद बूँद।",
+  "drip.sub":
+    "हर पौधे पर लगा ड्रिपर पानी और खाद सीधे जड़ तक पहुँचाता है, इसलिए धूप और खरपतवार में कम पानी बर्बाद होता है।",
+
+  "stats.title": "आंकड़ों में वाटरबेस",
 };
 
 const DICTS: Record<Lang, Dict> = { en, te, hi };
@@ -99,4 +148,9 @@ const DICTS: Record<Lang, Dict> = { en, te, hi };
 /** The text for `key` in `lang`, falling back to English. */
 export function translate(lang: Lang, key: MessageKey): string {
   return DICTS[lang][key] ?? en[key];
+}
+
+/** Keys that `lang` has no draft for yet (they show in English). */
+export function untranslatedKeys(lang: Lang): MessageKey[] {
+  return (Object.keys(en) as MessageKey[]).filter((k) => DICTS[lang][k] === undefined);
 }

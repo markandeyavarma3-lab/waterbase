@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Archivo, Outfit, Noto_Sans_Telugu, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Archivo, Outfit, Instrument_Serif, Noto_Sans_Telugu, Noto_Sans_Devanagari } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { siteConfig } from "@/lib/site-config";
@@ -29,6 +29,19 @@ const logoFont = Outfit({
   variable: "--font-logo",
   display: "swap",
   weight: ["600", "700"],
+});
+
+// Italic serif for the second line of the homepage headlines (heavy sans line,
+// then a flowing italic line). Homepage only, so not preloaded on every page:
+// the browser fetches it when the homepage puts it on screen.
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
+  variable: "--font-instrument",
+  display: "swap",
+  preload: false,
+  fallback: ["Georgia", "serif"],
 });
 
 // Telugu and Hindi (homepage language switch). Not preloaded: next/font gives
@@ -89,7 +102,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${archivo.variable} ${logoFont.variable} ${telugu.variable} ${devanagari.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${archivo.variable} ${logoFont.variable} ${serif.variable} ${telugu.variable} ${devanagari.variable}`}>
       <head>
         {/* Consent defaults FIRST — gtag.js reads the consent state that exists
             when it initialises. See analytics-tags.tsx.

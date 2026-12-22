@@ -1,7 +1,11 @@
 // Draws the homepage hero landscape: five SVG layers in public/scene/, stacked
 // and moved at different speeds on scroll (StoryHero). Godavari-delta farmland
-// around Eluru: sky with a low sun, a hazy far tree line with coconut palms,
-// paddy fields, a drip-irrigated field, and grass in front.
+// around Eluru at sunrise: a warm sky with the sun on the horizon, a hazy far
+// tree line, paddy plains with a canal, a drip-irrigated field, and grass in front.
+//
+// The look is soft and painted rather than flat: every hill is a gradient that
+// is lit along its top edge, paddy rows narrow towards the horizon, and things
+// fade into haze with distance.
 //
 // Run:  node scripts/makescene.mjs
 // The output files are committed; rerun only to change the drawing.
@@ -49,13 +53,25 @@ function ridgePoints(base, waves, step = 50) {
 
 /** A filled band from the ridge down to the bottom of the canvas. */
 function band(base, waves, fill, extra = "") {
-  const top = smooth(ridgePoints(base, waves));
-  return `<path d="${top} L${W + 60},${H} L-60,${H} Z" fill="${fill}"${extra}/>`;
+  return `<path d="${smooth(ridgePoints(base, waves))} L${W + 60},${H} L-60,${H} Z" fill="${fill}"${extra}/>`;
 }
 
-/** A line that follows a ridge shape (field bunds, drip lines). */
+/** A line that follows a ridge shape (field bunds, drip lines, lit hill edges). */
 function contour(base, waves, stroke, width, extra = "") {
   return `<path d="${smooth(ridgePoints(base, waves))}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"${extra}/>`;
+}
+
+/** Vertical gradient for a hill: lit at the top, deeper at the foot. */
+function hillGrad(id, top, bottom) {
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>`;
+}
+
+/**
+ * Paddy rows seen from the side: offsets below the ridge that grow towards the
+ * viewer (k/n raised to a power), so the rows bunch up at the horizon.
+ */
+function rowOffsets(depth, n, power = 1.9) {
+  return Array.from({ length: n }, (_, k) => depth * ((k + 1) / n) ** power);
 }
 
 /** Coconut palm: a curved trunk and leaf-shaped fronds that droop under their weight. */
@@ -63,26 +79,35 @@ function palm(x, y, h, color, lean, seed = 1) {
   const rand = rng(seed * 97 + Math.round(x));
   const tx = x + lean;
   const ty = y - h;
-  const tw = Math.max(1.6, h * 0.05);
-  // trunk: a little thicker at the base, gently curved
+  const tw = Math.max(1.4, h * 0.045);
   let s = `<path d="M${r1(x - tw * 0.7)},${r1(y)} Q${r1(x + lean * 0.15 - tw * 0.4)},${r1(y - h * 0.55)} ${r1(tx - tw * 0.35)},${r1(ty)} L${r1(tx + tw * 0.35)},${r1(ty)} Q${r1(x + lean * 0.15 + tw * 0.4)},${r1(y - h * 0.55)} ${r1(x + tw * 0.7)},${r1(y)} Z" fill="${color}"/>`;
-  // fronds: angle in degrees (0 = right, -90 = straight up)
-  for (const deg of [-172, -148, -122, -97, -72, -46, -20, 6]) {
+  for (const deg of [-168, -142, -116, -92, -66, -40, -14, 10]) {
     const a = ((deg + (rand() - 0.5) * 12) * Math.PI) / 180;
-    const L = h * (0.4 + rand() * 0.14);
+    const L = h * (0.36 + rand() * 0.12);
     const ex = tx + L * Math.cos(a);
-    const ey = ty + L * Math.sin(a) + L * 0.6; // droop
+    const ey = ty + L * Math.sin(a) + L * 0.62;
     const cx = tx + L * 0.6 * Math.cos(a);
-    const cy = ty + L * 0.6 * Math.sin(a) - L * 0.12;
+    const cy = ty + L * 0.6 * Math.sin(a) - L * 0.1;
     const dx = ex - tx;
     const dy = ey - ty;
     const len = Math.hypot(dx, dy) || 1;
-    const w = h * 0.055;
+    const w = h * 0.05;
     const nx = (-dy / len) * w;
     const ny = (dx / len) * w;
     s += `<path d="M${r1(tx)},${r1(ty)} Q${r1(cx + nx)},${r1(cy + ny)} ${r1(ex)},${r1(ey)} Q${r1(cx - nx)},${r1(cy - ny)} ${r1(tx)},${r1(ty)} Z" fill="${color}"/>`;
   }
   return s;
+}
+
+/** Round orchard tree (mango, neem): three overlapping crowns on a short trunk. */
+function tree(x, y, r, color, light) {
+  return (
+    `<rect x="${r1(x - r * 0.09)}" y="${r1(y - r * 0.9)}" width="${r1(r * 0.18)}" height="${r1(r * 0.9)}" fill="${color}"/>` +
+    `<circle cx="${r1(x - r * 0.55)}" cy="${r1(y - r * 1.15)}" r="${r1(r * 0.7)}" fill="${color}"/>` +
+    `<circle cx="${r1(x + r * 0.55)}" cy="${r1(y - r * 1.1)}" r="${r1(r * 0.72)}" fill="${color}"/>` +
+    `<circle cx="${r1(x)}" cy="${r1(y - r * 1.6)}" r="${r1(r * 0.85)}" fill="${color}"/>` +
+    (light ? `<circle cx="${r1(x - r * 0.25)}" cy="${r1(y - r * 1.9)}" r="${r1(r * 0.42)}" fill="${light}"/>` : "")
+  );
 }
 
 /** Young crop plant: two leaves on a short stem. */
@@ -94,12 +119,16 @@ function sprout(x, y, size, color) {
   );
 }
 
+/** Soft cloud: overlapping ellipses that fade at the edge, no hard outline. */
 function cloud(x, y, s) {
-  return `<g fill="#FFFFFF" opacity="0.78">
-    <ellipse cx="${x}" cy="${y}" rx="${70 * s}" ry="${22 * s}"/>
-    <ellipse cx="${x - 38 * s}" cy="${y - 10 * s}" rx="${34 * s}" ry="${22 * s}"/>
-    <ellipse cx="${x + 20 * s}" cy="${y - 20 * s}" rx="${40 * s}" ry="${28 * s}"/>
-  </g>`;
+  return [
+    [0, 0, 150, 34],
+    [-70, -14, 80, 36],
+    [40, -30, 90, 44],
+    [110, -6, 70, 28],
+  ]
+    .map(([dx, dy, rx, ry]) => `<ellipse cx="${r1(x + dx * s)}" cy="${r1(y + dy * s)}" rx="${r1(rx * s)}" ry="${r1(ry * s)}" fill="url(#cloud)"/>`)
+    .join("");
 }
 
 function svg(body, defs = "") {
@@ -107,79 +136,142 @@ function svg(body, defs = "") {
 }
 
 /* ── Layers ──────────────────────────────────────────────────────────────
-   The sun and several palms sit between x≈600 and x≈1000: a portrait phone
-   shows only that middle slice of the 1600-wide canvas. */
+   A portrait phone shows only the middle slice of the 1600-wide canvas
+   (x ≈ 590–1010), and the words and buttons sit over the middle on every
+   screen. So the sun is in the middle, and palms and trees stay at the sides
+   where they frame the words instead of standing behind them. */
 
-const SUN_X = 860;
+const SUN_X = 800;
 
 const sky = svg(
   `<rect width="${W}" height="${H}" fill="url(#sky)"/>
-   <circle cx="${SUN_X}" cy="520" r="300" fill="url(#glow)"/>
-   <circle cx="${SUN_X}" cy="520" r="58" fill="#FFE2B0"/>
-   ${cloud(260, 190, 1.2)}${cloud(1240, 140, 1)}${cloud(720, 260, 0.75)}${cloud(1480, 300, 0.7)}`,
+   <circle cx="${SUN_X}" cy="610" r="520" fill="url(#glow)"/>
+   <circle cx="${SUN_X}" cy="610" r="70" fill="url(#sun)"/>
+   ${cloud(230, 170, 1.15)}${cloud(1330, 120, 1)}${cloud(1480, 330, 0.6)}${cloud(120, 380, 0.55)}`,
   `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-     <stop offset="0" stop-color="#9FD3F0"/><stop offset="0.5" stop-color="#CBE8F6"/>
-     <stop offset="0.7" stop-color="#F6EAD6"/><stop offset="1" stop-color="#FCE2C0"/>
+     <stop offset="0" stop-color="#8CC8EA"/><stop offset="0.32" stop-color="#BFE2F3"/>
+     <stop offset="0.56" stop-color="#EAF0E6"/><stop offset="0.68" stop-color="#FBEBD0"/>
+     <stop offset="1" stop-color="#F9DDB2"/>
    </linearGradient>
-   <radialGradient id="glow"><stop offset="0" stop-color="#FFE6BA" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE6BA" stop-opacity="0"/></radialGradient>`
+   <radialGradient id="glow"><stop offset="0" stop-color="#FFE3B3" stop-opacity="0.95"/><stop offset="0.45" stop-color="#FDEBCF" stop-opacity="0.45"/><stop offset="1" stop-color="#FDEBCF" stop-opacity="0"/></radialGradient>
+   <radialGradient id="sun"><stop offset="0" stop-color="#FFF8E8"/><stop offset="0.7" stop-color="#FFE9BE"/><stop offset="1" stop-color="#FFE2AC" stop-opacity="0"/></radialGradient>
+   <radialGradient id="cloud"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="0.65" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>`
 );
 
-const FAR = [545, [[14, 0.004, 1], [7, 0.011, 2]]];
-let farBody = band(FAR[0], FAR[1], "#BFDCD2");
+// Far: a low hazy ridge with a tree line of palms and orchard trees.
+const FAR = [612, [[9, 0.004, 1], [5, 0.011, 2]]];
+let farBody = band(FAR[0], FAR[1], "url(#far)");
 {
   const rand = rng(7);
-  for (let x = 30; x < W; x += 95 + rand() * 60) {
-    const y = ridgeY(x, ...FAR) + 4;
-    farBody += palm(x, y, 38 + rand() * 26, "#A6CCBF", (rand() - 0.5) * 14);
+  for (let x = 10; x < W; x += 34 + rand() * 46) {
+    const y = ridgeY(x, ...FAR) + 3;
+    // Thinner over the middle so the sun shows through.
+    const nearSun = Math.abs(x - SUN_X) < 170;
+    if (nearSun && rand() < 0.65) continue;
+    farBody += rand() < 0.45
+      ? palm(x, y, 22 + rand() * 18, "#ADCBC4", (rand() - 0.5) * 8, 3)
+      : tree(x, y, 7 + rand() * 6, "#B4D1C7");
   }
 }
-const far = svg(farBody);
+farBody += contour(FAR[0] + 2, FAR[1], "#E6F0E8", 2, ' opacity="0.7"');
+const far = svg(farBody, hillGrad("far", "#C3DCD1", "#D3E5D6"));
 
-const MID = [600, [[10, 0.003, 3], [6, 0.009, 1]]];
-let midBody = band(MID[0], MID[1], "#B4DD93");
-// paddy plots: alternating strips with light bunds between them
-midBody += band(MID[0] + 34, [[9, 0.0032, 2.6], [5, 0.01, 0.4]], "#A3D47F");
-midBody += band(MID[0] + 70, [[9, 0.0034, 2.2], [5, 0.0095, 1.4]], "#B9E098");
-midBody += band(MID[0] + 108, [[8, 0.0036, 1.8], [4, 0.0105, 2.1]], "#A6D681");
-for (const off of [34, 70, 108]) midBody += contour(MID[0] + off, [[9, 0.0033, 2.4], [5, 0.01, 1]], "#D6EFBA", 3, ' opacity="0.9"');
-for (const [x, h, lean] of [[140, 120, -10], [430, 95, 8], [760, 100, -6], [960, 105, 10], [1330, 125, -8], [1520, 90, 6]]) {
-  midBody += palm(x, ridgeY(x, ...MID) + 6, h, "#6FAA6A", lean);
-}
-const mid = svg(midBody);
-
-const NEAR = [700, [[12, 0.0025, 5], [7, 0.008, 2]]];
-let nearBody = band(NEAR[0], NEAR[1], "#8DCB6F");
+// Mid: paddy plains, rows narrowing to the horizon, with a canal and palms on its banks.
+const MID = [652, [[8, 0.003, 3], [5, 0.009, 1]]];
+let midBody = band(MID[0], MID[1], "url(#mid)");
+rowOffsets(150, 9).forEach((off, k) => {
+  const waves = [[8 + k * 0.4, 0.003, 3 - k * 0.05], [5, 0.009, 1 + k * 0.04]];
+  midBody += band(MID[0] + off, waves, k % 2 ? "#B9DD8E" : "#ADD681", ' opacity="0.55"');
+  midBody += contour(MID[0] + off, waves, "#E3F2C9", 1 + k * 0.25, ' opacity="0.75"');
+});
+// Canal: runs along the paddy from right of the sun, widening as it comes nearer.
 {
-  // three drip lines across the field, plants along each, a drop under every plant
-  const rows = [
-    [34, 64, 9], [76, 74, 12], [120, 88, 16],
-  ];
-  rows.forEach(([off, gap, size], ri) => {
-    const waves = [[12 - ri, 0.0026, 5 - ri * 0.2], [7, 0.008, 2 + ri * 0.3]];
-    nearBody += contour(NEAR[0] + off, waves, "#3E6B45", 2.2 + ri * 0.8);
+  const top = [];
+  const bottom = [];
+  for (let x = 880; x <= W + 60; x += 40) {
+    const t = (x - 880) / (W + 60 - 880);
+    const y = ridgeY(x, MID[0] + 18 + t * 34, MID[1]);
+    top.push([x, y]);
+    bottom.push([x, y + 1.5 + 22 * t ** 1.6]);
+  }
+  const back = smooth(bottom.reverse()).replace(/^M/, "L");
+  midBody += `<path d="${smooth(top)} ${back} Z" fill="url(#canal)"/>`;
+  midBody += `<path d="${smooth(top)}" fill="none" stroke="#F6FCFF" stroke-width="2" opacity="0.9"/>`;
+}
+for (const [x, h, lean] of [[90, 150, -10], [210, 118, 8], [330, 96, -6], [1240, 104, 9], [1360, 136, -8], [1500, 168, 7]]) {
+  midBody += palm(x, ridgeY(x, ...MID) + 18, h, "#5E9E66", lean, 5);
+}
+for (const [x, r] of [[440, 15], [500, 11], [1130, 12], [1170, 16]]) {
+  midBody += tree(x, ridgeY(x, ...MID) + 8, r, "#79AE6E", "#8DBE7C");
+}
+midBody += contour(MID[0], MID[1], "#EEF7D6", 3, ' opacity="0.8"');
+const mid = svg(
+  midBody,
+  hillGrad("mid", "#CDE8A4", "#A7D27C") +
+    `<linearGradient id="canal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DDF0F6"/><stop offset="1" stop-color="#8FCBE8"/></linearGradient>`
+);
+
+// Near: a drip-irrigated field. Rows follow the land and widen towards the viewer.
+const NEAR = [742, [[10, 0.0025, 5], [6, 0.008, 2]]];
+let nearBody = band(NEAR[0], NEAR[1], "url(#near)");
+{
+  const offs = rowOffsets(150, 4, 1.45);
+  offs.forEach((off, ri) => {
+    const waves = [[10 + ri, 0.0026, 5 - ri * 0.2], [6 + ri * 0.5, 0.008, 2 + ri * 0.3]];
+    const size = 6 + ri * 3.2;
+    const gap = 42 + ri * 16;
+    nearBody += band(NEAR[0] + off - 10 - ri * 2, waves, "#93C96D", ' opacity="0.35"');
+    nearBody += contour(NEAR[0] + off, waves, "#2F4D3B", 1.4 + ri * 0.7);
     for (let x = (ri % 2) * gap * 0.5; x < W + 20; x += gap) {
       const y = ridgeY(x, NEAR[0] + off, waves);
-      nearBody += sprout(x, y - 1, size, ri % 2 ? "#4C9850" : "#56A35A");
-      nearBody += `<circle cx="${r1(x + size * 0.15)}" cy="${r1(y + 4 + ri)}" r="${r1(2 + ri * 0.7)}" fill="#3FA3DA"/>`;
+      nearBody += sprout(x, y - 1, size, ri % 2 ? "#4A9A52" : "#56A65B");
+      nearBody += `<circle cx="${r1(x + size * 0.2)}" cy="${r1(y + 3 + ri)}" r="${r1(1.6 + ri * 0.6)}" fill="#3FA3DA"/>`;
     }
   });
 }
-const near = svg(nearBody);
+nearBody += contour(NEAR[0], NEAR[1], "#D6EDB4", 3, ' opacity="0.85"');
+const near = svg(nearBody, hillGrad("near", "#A9D883", "#86C163"));
 
-const FRONT = [842, [[10, 0.004, 7], [5, 0.013, 4]]];
-let frontBody = band(FRONT[0], FRONT[1], "#6FB860");
+// Front: grass along the bottom edge, with a few broad leaves at the corners.
+const FRONT = [862, [[8, 0.004, 7], [4, 0.013, 4]]];
+let frontBody = band(FRONT[0], FRONT[1], "url(#front)");
 {
   const rand = rng(11);
-  for (let x = 10; x < W; x += 45 + rand() * 40) {
-    const y = ridgeY(x, ...FRONT) + 3;
-    const h = 16 + rand() * 18;
-    frontBody += `<path d="M${r1(x - 7)},${r1(y)} q2,-${r1(h * 0.6)} -4,-${r1(h)} M${r1(x)},${r1(y)} q1,-${r1(h * 0.7)} 2,-${r1(h * 1.15)} M${r1(x + 7)},${r1(y)} q-1,-${r1(h * 0.6)} 5,-${r1(h * 0.95)}" fill="none" stroke="#5AA552" stroke-width="3" stroke-linecap="round"/>`;
+  for (let x = 6; x < W; x += 26 + rand() * 30) {
+    const y = ridgeY(x, ...FRONT) + 4;
+    const h = 14 + rand() * 20;
+    frontBody += `<path d="M${r1(x - 6)},${r1(y)} q2,-${r1(h * 0.6)} -4,-${r1(h)} M${r1(x)},${r1(y)} q1,-${r1(h * 0.7)} 2,-${r1(h * 1.15)} M${r1(x + 6)},${r1(y)} q-1,-${r1(h * 0.6)} 5,-${r1(h * 0.95)}" fill="none" stroke="#5BA650" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+  for (const [x, s] of [[40, 34], [120, 24], [1500, 30], [1570, 40]]) {
+    frontBody += sprout(x, ridgeY(x, ...FRONT) + 10, s, "#4F9A4A");
   }
 }
-const front = svg(frontBody);
+const front = svg(frontBody, hillGrad("front", "#74B85C", "#5FA24C"));
+
+// Sunrise numbers section (storysunrise.tsx): two dark ridges with palms,
+// standing against the sky as the sun comes up behind them. Its own wide,
+// short canvas (1600×360), anchored to the bottom of the section.
+const DUSK_H = 360;
+const BACK = [150, [[16, 0.0035, 1.4], [9, 0.009, 0.3]]];
+const FRONT_RIDGE = [236, [[12, 0.003, 4], [7, 0.011, 1.2]]];
+let duskBody = band(BACK[0], BACK[1], "#123049");
+{
+  const rand = rng(23);
+  for (let x = 20; x < W; x += 60 + rand() * 80) {
+    if (Math.abs(x - SUN_X) < 140) continue; // leave the sunrise clear
+    const y = ridgeY(x, ...BACK) + 4;
+    duskBody += rand() < 0.5 ? palm(x, y, 34 + rand() * 22, "#123049", (rand() - 0.5) * 10, 9) : tree(x, y, 9 + rand() * 6, "#123049");
+  }
+}
+duskBody += band(FRONT_RIDGE[0], FRONT_RIDGE[1], "#0A1B27");
+// Two near the middle frame the sun on a phone, which shows only x ≈ 600–1000.
+for (const [x, h, lean] of [[70, 150, -9], [190, 112, 7], [632, 92, -7], [972, 104, 8], [1380, 120, -6], [1510, 160, 8]]) {
+  duskBody += palm(x, ridgeY(x, ...FRONT_RIDGE) + 10, h, "#0A1B27", lean, 13);
+}
+const duskridge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${DUSK_H}" preserveAspectRatio="xMidYMax slice">${duskBody}</svg>\n`;
 
 mkdirSync(OUT, { recursive: true });
-for (const [name, content] of Object.entries({ sky, far, mid, near, front })) {
+for (const [name, content] of Object.entries({ sky, far, mid, near, front, duskridge })) {
   writeFileSync(new URL(`${name}.svg`, OUT), content);
   console.log(`${name}.svg  ${(content.length / 1024).toFixed(1)} KB`);
 }

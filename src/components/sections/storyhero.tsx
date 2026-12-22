@@ -4,22 +4,21 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Phone, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/site/section";
-import { CountUp } from "@/components/sections/count-up";
 import { MotionPress } from "@/components/ui/motion-press";
 import { CallbackTrigger } from "@/components/site/callback-dialog";
 import { useLanguage } from "@/components/site/languageprovider";
-import { siteConfig, callNowTelLink } from "@/lib/site-config";
+import { callNowTelLink } from "@/lib/site-config";
 import { trackCallClick } from "@/lib/analytics";
-import { prefersLiteMotion } from "@/lib/motionlite";
-import type { MessageKey } from "@/lib/i18n";
+import { loadScrollMotion, prefersLiteMotion } from "@/lib/motionlite";
 
 /**
- * Story homepage hero: drawn Eluru farmland in five layers (public/scene/,
- * drawn by scripts/makescene.mjs) behind the message and the call buttons.
+ * Story homepage hero: Eluru farmland at sunrise, drawn in five layers
+ * (public/scene/, drawn by scripts/makescene.mjs), behind a large two-voice
+ * headline (heavy sans, then flowing italic serif) and the call buttons.
  *
  * Motion, in two parts so the first screen never waits for JavaScript:
  *   1. On load, CSS only: the title lines slide up out of a mask and the
- *      landscape layers rise into place (.hero-line-in, .scene-rise).
+ *      nearer fields rise into place (.hero-line-in, .scene-rise).
  *   2. On scroll, GSAP ScrollTrigger, loaded after the page is up: nearer
  *      layers sink faster than far ones, so the land has depth, and the copy
  *      lifts away. On a mouse, the layers also drift with the pointer.
@@ -45,9 +44,8 @@ export function StoryHero() {
     let revert: (() => void) | undefined;
 
     (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+      const { gsap } = await loadScrollMotion();
       if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
 
       const layers = Array.from(section.querySelectorAll<HTMLElement>("[data-depth]")).filter(
         (l) => Number(l.dataset.depth) > 0
@@ -100,14 +98,13 @@ export function StoryHero() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative isolate overflow-hidden bg-background text-water-deep">
-      {/* Taller than one screen on purpose: the land is drawn to the bottom, so
-          a taller box lowers the horizon until the palms sit below the words
-          (palm tops are at ~52% of the box height). The buttons land at the top
-          of the fields; the rest of the fields come in as you scroll. */}
-      <div data-scene className="relative min-h-[max(100svh,66rem)]">
+    <section ref={sectionRef} className="relative isolate overflow-hidden bg-cream text-water-deep">
+      {/* Taller than a short screen on purpose: the land is drawn to the bottom,
+          so extra height lowers the horizon until the words and buttons sit on
+          open sky. The fields come up as you scroll. */}
+      <div data-scene className="relative min-h-[max(100svh,56rem)] md:min-h-[max(100svh,62rem)]">
         {/* ── Landscape ── wider than the screen so pointer drift never shows an edge */}
-        <div className="absolute inset-0 -z-10" aria-hidden="true">
+        <div className="grain absolute inset-0 -z-10" aria-hidden="true">
           {LAYERS.map((l, i) => (
             <div key={l.name} data-depth={l.depth} className="absolute inset-y-0 -inset-x-[4%]">
               {/* Sky and far tree line are painted still (the far line is the
@@ -128,41 +125,49 @@ export function StoryHero() {
             </div>
           ))}
           {/* Soft light behind the words, and the land fading into the page below. */}
-          <div className="absolute inset-x-0 top-0 h-[75%] bg-[radial-gradient(ellipse_62%_58%_at_50%_36%,rgba(250,252,252,0.72),rgba(250,252,252,0)_72%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background" />
+          <div className="absolute inset-x-0 top-0 h-[70%] bg-[radial-gradient(ellipse_55%_50%_at_50%_38%,rgba(251,246,236,0.6),rgba(251,246,236,0)_75%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-cream" />
         </div>
 
         {/* ── Message ── */}
-        <Container className="relative pt-28 pb-24 text-center sm:pt-32 md:pt-36">
-          <div data-copy className="mx-auto max-w-3xl">
-            <span className="hero-in inline-flex items-center gap-2.5 rounded-full border border-brand-blue-light/50 bg-white/80 px-5 py-2 text-sm font-semibold tracking-[-0.01em] text-water-deep shadow-soft">
-              <span className="relative inline-flex h-2 w-2 shrink-0 rounded-full bg-brand-green shadow-[0_0_0_3px_rgba(46,148,102,0.2)]" />
+        <Container className="relative pt-32 pb-40 text-center sm:pt-36 md:pt-40">
+          <div data-copy className="mx-auto max-w-5xl">
+            {/* Kicker between two short rules, in small capitals */}
+            <p className="hero-in kicker inline-flex items-center gap-3 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-brand-green-dark sm:text-xs sm:tracking-[0.22em]">
+              <span className="hidden h-px w-12 bg-current opacity-50 sm:block" aria-hidden="true" />
               {t("hero.badge")}
-            </span>
+              <span className="hidden h-px w-12 bg-current opacity-50 sm:block" aria-hidden="true" />
+            </p>
 
-            <h1 className="mt-6 font-display text-[clamp(2.3rem,6.2vw,4.4rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-heading">
+            <h1 className="mt-6 text-balance">
               <span className="hero-line">
-                <span className="hero-line-in" style={{ animationDelay: "120ms" }}>
-                  {t("hero.title.1")} <span className="text-brand-green">{t("hero.title.2")}</span>
+                <span
+                  className="hero-line-in font-display text-[clamp(2.55rem,6.4vw,5.6rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-brand-blue-deep"
+                  style={{ animationDelay: "120ms" }}
+                >
+                  {t("hero.title.1")} {t("hero.title.2")}
                 </span>
               </span>
               <span className="hero-line">
-                <span className="hero-line-in" style={{ animationDelay: "240ms" }}>
+                <span
+                  className="hero-line-in font-serif text-[clamp(2.8rem,7.1vw,6.3rem)] font-normal italic leading-[1] tracking-[-0.02em] text-brand-green"
+                  style={{ animationDelay: "260ms" }}
+                >
                   {t("hero.title.3")}
                 </span>
               </span>
             </h1>
 
             <p
-              className="hero-in mx-auto mt-6 max-w-xl text-base leading-relaxed text-water-deep/80 sm:text-lg"
-              style={{ animationDelay: "320ms" }}
+              className="hero-in mx-auto mt-7 max-w-2xl text-base leading-relaxed text-water-deep/80 sm:text-lg"
+              style={{ animationDelay: "340ms" }}
             >
               {t("hero.sub")}
             </p>
 
             <div
               className="hero-in mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
-              style={{ animationDelay: "400ms" }}
+              style={{ animationDelay: "420ms" }}
             >
               {/* Calling is roughly two-thirds of conversions, so it gets the filled button. */}
               <MotionPress magnetic>
@@ -185,8 +190,8 @@ export function StoryHero() {
             </div>
 
             <p
-              className="hero-in mx-auto mt-7 inline-flex max-w-2xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full bg-white/75 px-4 py-1.5 text-xs text-water-deep/80 sm:text-sm"
-              style={{ animationDelay: "460ms" }}
+              className="hero-in mx-auto mt-6 flex w-fit max-w-2xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full bg-cream/75 px-4 py-1.5 text-xs font-medium text-water-deep/80 backdrop-blur-[2px] sm:text-sm"
+              style={{ animationDelay: "480ms" }}
             >
               <ShieldCheck className="h-4 w-4 shrink-0 text-brand-green" aria-hidden="true" />
               <span>{t("hero.trust.dealer")}</span>
@@ -200,24 +205,6 @@ export function StoryHero() {
           </div>
         </Container>
       </div>
-
-      {/* ── Stats strip ── (stage 2 moves these onto the night-to-sunrise sky) */}
-      <Container className="relative pb-16 md:pb-20">
-        <div className="mx-auto -mt-10 max-w-5xl rounded-3xl border border-white/70 bg-white/90 px-4 py-7 shadow-soft">
-          <div className="grid grid-cols-2 gap-y-7 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-water-deep/10">
-            {siteConfig.stats.map((s, i) => (
-              <div key={s.key} className="hero-stat px-2 text-center" style={{ animationDelay: `${500 + i * 70}ms` }}>
-                <p className="font-display text-[clamp(1.5rem,3.4vw,2.1rem)] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-heading">
-                  <CountUp end={s.value} suffix={s.suffix} />
-                </p>
-                <p className="mt-2 text-xs leading-snug text-muted-foreground sm:text-[0.8125rem]">
-                  {t(`stats.${s.key}` as MessageKey)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Container>
     </section>
   );
 }

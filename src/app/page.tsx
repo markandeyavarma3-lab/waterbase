@@ -1,4 +1,7 @@
 import { StoryHero } from "@/components/sections/storyhero";
+import { StoryBand } from "@/components/sections/storyband";
+import { StoryDrip } from "@/components/sections/storydrip";
+import { StorySunrise } from "@/components/sections/storysunrise";
 import { EndToEnd } from "@/components/sections/end-to-end";
 import { Crops } from "@/components/sections/crops";
 import { Clients } from "@/components/sections/clients";
@@ -20,8 +23,11 @@ export const metadata: Metadata = pageMeta({
 export default function Home() {
   return (
     <div className="theme-warm">
-      {/* Intro — story rebuild, stage 1: layered fields + language switch */}
+      {/* Story intro: fields at sunrise, what we do, the drip line, the numbers */}
       <StoryHero />
+      <StoryBand />
+      <StoryDrip />
+      <StorySunrise />
 
       {/* Part 1 — Commercial & large-scale irrigation */}
       <EndToEnd />

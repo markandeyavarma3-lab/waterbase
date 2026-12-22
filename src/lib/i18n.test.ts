@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LANGS, isLang, translate } from "@/lib/i18n";
+import { LANGS, isLang, translate, untranslatedKeys } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n";
 import { siteConfig } from "@/lib/site-config";
 
@@ -33,5 +33,12 @@ describe("homepage translations", () => {
         expect(text).not.toContain("stats.");
       }
     }
+  });
+});
+
+describe("translation drafts", () => {
+  it("has a Telugu and a Hindi draft for every homepage line", () => {
+    expect(untranslatedKeys("te")).toEqual([]);
+    expect(untranslatedKeys("hi")).toEqual([]);
   });
 });
