@@ -7,6 +7,7 @@ import { trackCallClick } from "@/lib/analytics";
 import { CallbackTrigger } from "@/components/site/callback-dialog";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/site/languageprovider";
 
 export function ContactActions({
   onDark = false,
@@ -27,6 +28,7 @@ export function ContactActions({
   // mesh on light grounds, so dark-section variants are no longer needed.
   void onDark;
 
+  const { t } = useLanguage();
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row", className)}>
       {showCall ? (
@@ -38,7 +40,7 @@ export function ContactActions({
               data-gtm="call_now"
               className={cn("cta-sink-primary inline-flex items-center justify-center gap-2 rounded-full font-semibold", pad)}
             >
-              <Phone className="h-4 w-4" /> Call Now
+              <Phone className="h-4 w-4" /> {t("hero.call")}
             </a>
           </MotionPress>
           <MotionPress>
@@ -48,7 +50,7 @@ export function ContactActions({
               rel="noopener noreferrer"
               className={cn("cta-sink-secondary inline-flex items-center justify-center gap-2 rounded-full font-semibold", pad)}
             >
-              <WhatsAppIcon className="h-5 w-5" /> WhatsApp
+              <WhatsAppIcon className="h-5 w-5" /> {t("btn.whatsapp")}
             </a>
           </MotionPress>
         </>
@@ -61,14 +63,14 @@ export function ContactActions({
               rel="noopener noreferrer"
               className={cn("cta-sink-primary inline-flex items-center justify-center gap-2 rounded-full font-semibold", pad)}
             >
-              <WhatsAppIcon className="h-5 w-5" /> Message on WhatsApp
+              <WhatsAppIcon className="h-5 w-5" /> {t("btn.whatsappMessage")}
             </a>
           </MotionPress>
           <MotionPress>
             <CallbackTrigger
               className={cn("cta-sink-secondary inline-flex items-center justify-center gap-2 rounded-full font-semibold", pad)}
             >
-              <PhoneCall className="h-4 w-4" /> Request a callback
+              <PhoneCall className="h-4 w-4" /> {t("hero.callback")}
             </CallbackTrigger>
           </MotionPress>
         </>

@@ -36,8 +36,10 @@ export default function CommercialIrrigationPage() {
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKey="ad.commercial"
       badge="Commercial Irrigation · AP & Telangana"
-      title="Irrigation for Corporate Lawns, Nurseries & Industrial Sites"
+      title="Irrigation for Corporate Lawns,"
+      titleItalic="Nurseries & Industrial Sites"
       description={`We design, supply and install irrigation systems for corporate campuses, nurseries, factories, resorts and large agricultural developments. Authorized Jain Irrigation and Netafim dealer with ${statText("projects")} commercial projects delivered.`}
       trustPoints={TRUST_POINTS}
       products={SERVICES}

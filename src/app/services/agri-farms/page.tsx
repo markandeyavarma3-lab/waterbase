@@ -6,6 +6,7 @@ import { Stagger, StaggerItem } from "@/components/sections/stagger";
 import { InteractiveCard } from "@/components/ui/interactive-card";
 import { ContactCTA } from "@/components/sections/contact-cta";
 import { pageMeta } from "@/lib/seo";
+import { Tx } from "@/components/site/tr";
 
 export const metadata: Metadata = pageMeta({
   title: "Agri Farms Irrigation",
@@ -30,16 +31,19 @@ export default function AgriFarmsPage() {
   return (
     <div className="theme-warm">
       <PageHero
-        eyebrow="Services / Agri Farms"
-        title="Irrigation for Every Farm Size"
+        tKey="page.agri"
+        eyebrow="Services · Agri farms"
+        title="Irrigation for"
+        italic="every farm size."
         description="We design and execute complete irrigation systems tailored for small, mid, and large agricultural farms to maximize yield and save water."
       />
 
       <Section tone="field">
         <Container>
           <SectionHeading
-            title="Sized to your land, not a one-size package"
-            lead="Whether you're irrigating a one-acre nursery or a multi-crop estate, the design starts with a site visit — not a catalog."
+            title={<Tx k="agri.sized.title">{"Sized to your land,"}</Tx>}
+            italic={<Tx k="agri.sized.italic">{"not a fixed package."}</Tx>}
+            lead={<Tx k="agri.sized.lead">{"Whether you're irrigating a one-acre nursery or a multi-crop estate, the design starts with a site visit — not a catalog."}</Tx>}
           />
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-2">
             {farmSizes.map((f) => (
@@ -59,7 +63,7 @@ export default function AgriFarmsPage() {
 
       <Section tone="sun">
         <Container>
-          <SectionHeading align="center" eyebrow="Why farmers choose us" title="One team, from survey to harvest" />
+          <SectionHeading align="center" eyebrow={<Tx k="agri.why.eyebrow">{"Why farmers choose us"}</Tx>} title={<Tx k="agri.why.title">{"One team,"}</Tx>} italic={<Tx k="agri.why.italic">{"from survey to harvest."}</Tx>} />
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-3">
             {reasons.map((r) => (
               <StaggerItem key={r.title}>

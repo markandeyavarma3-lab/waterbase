@@ -8,6 +8,7 @@ import { InteractiveCard } from "@/components/ui/interactive-card";
 import { Button } from "@/components/ui/button";
 import { ContactCTA } from "@/components/sections/contact-cta";
 import { pageMeta } from "@/lib/seo";
+import { Tx } from "@/components/site/tr";
 
 export const metadata: Metadata = pageMeta({
   title: "Product Supply",
@@ -31,17 +32,20 @@ export default function ProductSupplyPage() {
   return (
     <div className="theme-warm">
       <PageHero
-        eyebrow="Services / Product Supply"
-        title="Genuine Parts & Product Supply"
+        tKey="page.supply"
+        eyebrow="Services · Product supply"
+        title="Genuine parts"
+        italic="and product supply."
         description="We don't just build systems; we are an authorized distributor supplying genuine parts from over 20 leading irrigation brands."
       />
 
       <Section tone="soil">
         <Container>
           <SectionHeading
-            eyebrow="What we stock"
-            title="Every component for a working system"
-            lead="From a single dripper to a full project's bill of materials — genuine, warranty-backed stock, not duplicates."
+            eyebrow={<Tx k="sup.stock.eyebrow">{"What we stock"}</Tx>}
+            title={<Tx k="sup.stock.title">{"Every component"}</Tx>}
+            italic={<Tx k="sup.stock.italic">{"for a working system."}</Tx>}
+            lead={<Tx k="sup.stock.lead">{"From a single dripper to a full project's bill of materials — genuine, warranty-backed stock, not duplicates."}</Tx>}
             action={<Button asChild variant="outline"><Link href="/products">Browse the full catalog <ArrowRight className="h-4 w-4" /></Link></Button>}
           />
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-3">
@@ -62,7 +66,7 @@ export default function ProductSupplyPage() {
 
       <Section tone="sun">
         <Container>
-          <SectionHeading align="center" eyebrow="How you can buy" title="Whichever way suits your order" />
+          <SectionHeading align="center" eyebrow={<Tx k="sup.buy.eyebrow">{"How you can buy"}</Tx>} title={<Tx k="sup.buy.title">{"Whichever way"}</Tx>} italic={<Tx k="sup.buy.italic">{"suits your order."}</Tx>} />
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-3">
             {supplyModes.map((m) => (
               <StaggerItem key={m.title}>

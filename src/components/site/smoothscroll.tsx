@@ -26,6 +26,8 @@ export function SmoothScroll() {
       const lenis = new Lenis({
         duration: 1.15,
         smoothWheel: true,
+        // Links to a spot on the same page (#id) glide there and stop below the header.
+        anchors: { offset: -96 },
         // Let anything inside a dialog scroll on its own.
         prevent: (node: HTMLElement) => Boolean(node.closest?.("[role='dialog']")),
       });

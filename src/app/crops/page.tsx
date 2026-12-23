@@ -12,7 +12,13 @@ export const metadata = pageMeta({
 export default function CropsPage() {
   return (
     <div className="theme-warm">
-      <PageHero eyebrow="Crops" title="Crops we design for" description="Every crop has different water needs. We design systems matched to what you grow — for higher yield and lower water use." />
+      <PageHero
+        tKey="page.crops"
+        eyebrow="Crops"
+        title="Crops we design for,"
+        italic="field by field."
+        description="Every crop has different water needs. We design systems matched to what you grow — for higher yield and lower water use."
+      />
       <Crops />
       <ContactCTA />
     </div>

@@ -37,8 +37,10 @@ export default function KsbPumpsPage() {
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKey="ad.ksb"
       badge="KSB Authorized Dealer · Eluru, AP"
-      title="KSB Pumps & Motors — Genuine, Correctly Sized, Installed Right"
+      title="KSB Pumps & Motors"
+      titleItalic="Genuine, Correctly Sized, Installed Right"
       description="We're the authorized KSB Pumps & Motors dealer in Eluru. Pumps for agricultural use and for domestic use, selected, supplied and installed by one team: borewell, openwell, monobloc, solar, pressure boosters and more."
       trustPoints={TRUST_POINTS}
       products={PRODUCTS}

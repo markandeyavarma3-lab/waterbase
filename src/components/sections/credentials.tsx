@@ -2,6 +2,7 @@ import { ShieldCheck, BadgeCheck, Award, FileCheck, CheckCircle2 } from "lucide-
 import { Section, Container, SectionHeading } from "@/components/site/section";
 import { Stagger, StaggerItem } from "@/components/sections/stagger";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/site/tr";
 
 const items = [
   {
@@ -32,9 +33,10 @@ export function Credentials() {
       <Container>
         <SectionHeading
           align="center"
-          eyebrow="Credentials"
-          title="Authorized, certified & accountable"
-          lead="Every claim we make is backed by real authorization. Certificates and dealer authorization letters are available on request."
+          eyebrow={<Tx k="cred.eyebrow">Credentials</Tx>}
+          title={<Tx k="cred.title">Authorized, certified</Tx>}
+          italic={<Tx k="cred.italic">and accountable.</Tx>}
+          lead={<Tx k="cred.lead">Every claim we make is backed by real authorization. Certificates and dealer authorization letters are available on request.</Tx>}
         />
         <Stagger className="mt-12">
           <div className="overflow-hidden rounded-2xl border border-border bg-card">

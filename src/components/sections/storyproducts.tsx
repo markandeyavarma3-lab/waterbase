@@ -9,7 +9,7 @@ const groupTitle = Object.fromEntries(PRODUCT_GROUPS.map((g) => [g.id, g.title])
  * server so it can pick each category's first photo from
  * /public/products/<folder>/; drop a new photo in and it appears.
  */
-export function StoryProducts() {
+export function StoryProducts({ showAll = true }: { showAll?: boolean } = {}) {
   const items = PRODUCT_CATEGORIES.map((c) => ({
     folder: c.folder,
     title: c.title,
@@ -18,5 +18,5 @@ export function StoryProducts() {
     subsidy: c.group === "micro-irrigation",
     image: listLogos(`products/${c.folder}`)[0]?.src ?? null,
   }));
-  return <ProductRide items={items} />;
+  return <ProductRide items={items} showAll={showAll} />;
 }

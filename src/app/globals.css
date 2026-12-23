@@ -1435,7 +1435,7 @@
 /* ── Telugu / Hindi (homepage language switch) ──
    Indic scripts stack vowel signs above and below the letter, so the tight
    Latin display leading clips them, and negative tracking breaks conjuncts.
-   Applies only while <html lang> is te/hi, which is the homepage only. */
+   Applies only while <html lang> is te/hi (any page, via the language switch). */
 :root:lang(te) :is(h1, h2, h3, .font-display, .font-serif),
 :root:lang(hi) :is(h1, h2, h3, .font-display, .font-serif),
 :root:lang(te) :is(h1, h2, h3) *,
@@ -1450,6 +1450,12 @@
   letter-spacing: normal;
   text-transform: none;
   font-size: 0.85rem;
+}
+/* Same for the other small spaced labels (footer column titles, form chips,
+   menu group names): any wide tracking class goes back to normal spacing. */
+:root:lang(te) :is([class*="tracking-[0."], .tracking-wide, .tracking-wider, .tracking-widest),
+:root:lang(hi) :is([class*="tracking-[0."], .tracking-wide, .tracking-wider, .tracking-widest) {
+  letter-spacing: normal;
 }
 :root:lang(te) p,
 :root:lang(hi) p {
@@ -1618,3 +1624,19 @@ html.drop-cursor-on :is(input, textarea, select, [contenteditable="true"]) { cur
 @media (prefers-reduced-motion: reduce) {
   .cloud-drift { animation: none; }
 }
+
+/* ── Story look on every page ──
+   The section grounds (components/site/section.tsx tones) move from the old
+   sky blue washes to the homepage palette: cream, white, warm cream and crop
+   green. Unlayered, so it beats the older rules above. */
+.tint-wash-plain, .tint-wash-sun { --section-bg: #FBF6EC; --section-paint: none; }
+.tint-wash-sky { --section-bg: #FFFFFF; --section-paint: none; }
+.tint-wash-soil, .tint-wash-dark, .tint-wash-darker { --section-bg: #F3EADA; --section-paint: none; }
+.tint-wash-field, .tint-wash-brand-soft { --section-bg: #EEF5E6; --section-paint: none; }
+body.living-mesh { background: #FBF6EC; }
+
+/* Footer sunrise band (footer.tsx). After the sunrise contact section it
+   simply carries on in the same orange; after any other section it rises out
+   of the cream page. */
+.footer-sky { background: linear-gradient(180deg, #FBF6EC 0%, #F6D9AE 45%, #F4A24C 100%); }
+body:has(.storycontact) .footer-sky { background: linear-gradient(180deg, #F4A24C 0%, #F7B566 100%); }

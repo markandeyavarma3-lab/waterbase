@@ -7,6 +7,8 @@ import { StickyCallBar } from "@/components/site/sticky-call-bar";
 import { WhatsAppFloat } from "@/components/site/whatsapp-float";
 import { CallbackDialogProvider } from "@/components/site/callback-dialog";
 import { LanguageProvider } from "@/components/site/languageprovider";
+import { SmoothScroll } from "@/components/site/smoothscroll";
+import { DropCursor } from "@/components/site/dropcursor";
 
 export function SiteChrome({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const pathname = usePathname();
@@ -14,8 +16,9 @@ export function SiteChrome({ children, footer }: { children: ReactNode; footer: 
     return <>{children}</>;
   }
   return (
-    // Only the homepage is translated so far (stage 1 of the story rebuild).
-    <LanguageProvider enabled={pathname === "/"}>
+    // Every page can switch language (headings and buttons are translated;
+    // longer text stays English for now).
+    <LanguageProvider>
     <CallbackDialogProvider>
       <a
         href="#main"
@@ -23,6 +26,10 @@ export function SiteChrome({ children, footer }: { children: ReactNode; footer: 
       >
         Skip to content
       </a>
+      {/* Story effects on every page: glide scrolling and the water-drop
+          cursor (both skip phones, light devices and "reduce motion"). */}
+      <SmoothScroll />
+      <DropCursor />
       <Header />
       <main id="main">{children}</main>
       {footer}

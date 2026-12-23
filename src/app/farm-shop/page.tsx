@@ -35,8 +35,10 @@ export default function FarmShopPage() {
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKey="ad.farmshop"
       badge="Farm Supplies · Eluru, AP"
-      title="Farm Accessories & Irrigation Supplies — Eluru"
+      title="Farm Accessories & Irrigation Supplies"
+      titleItalic="Eluru"
       description="From mulching sheets and drip tape to PVC fittings, sprinkler heads and fertilizer applicators — everything your farm needs, available in our Eluru store. Retail and wholesale."
       trustPoints={TRUST_POINTS}
       products={PRODUCTS}

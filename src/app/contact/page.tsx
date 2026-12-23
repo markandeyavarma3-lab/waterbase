@@ -1,5 +1,5 @@
 import { Contact } from "@/components/sections/contact";
-import { GoogleReviews } from "@/components/sections/google-reviews";
+import { StoryVisit } from "@/components/sections/storyvisit";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -12,7 +12,7 @@ export default function ContactPage() {
   return (
     <div className="theme-warm">
       <Contact />
-      <GoogleReviews />
+      <StoryVisit />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { Stagger, StaggerItem } from "@/components/sections/stagger";
 import { InteractiveCard } from "@/components/ui/interactive-card";
 import { ContactCTA } from "@/components/sections/contact-cta";
 import { pageMeta } from "@/lib/seo";
+import { Tx } from "@/components/site/tr";
 
 export const metadata: Metadata = pageMeta({
   title: "Commercial & Landscaping",
@@ -30,16 +31,19 @@ export default function CommercialPage() {
   return (
     <div className="theme-warm">
       <PageHero
-        eyebrow="Services / Commercial"
-        title="Commercial & Landscaping Irrigation"
+        tKey="page.commercial"
+        eyebrow="Services · Commercial"
+        title="Commercial and"
+        italic="landscape irrigation."
         description="Professional irrigation for factories, industries, commercial nurseries, corporate lawns, and expansive gardens."
       />
 
       <Section tone="sky">
         <Container>
           <SectionHeading
-            title="Built for places where downtime isn't an option"
-            lead="Commercial sites need irrigation that runs reliably in the background — not something that needs daily attention."
+            title={<Tx k="com.built.title">{"Built for places"}</Tx>}
+            italic={<Tx k="com.built.italic">{"that cannot go dry."}</Tx>}
+            lead={<Tx k="com.built.lead">{"Commercial sites need irrigation that runs reliably in the background — not something that needs daily attention."}</Tx>}
           />
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-2">
             {segments.map((s) => (
@@ -59,7 +63,7 @@ export default function CommercialPage() {
 
       <Section tone="field">
         <Container>
-          <SectionHeading align="center" eyebrow="Why businesses choose us" title="A partner you don't have to manage" />
+          <SectionHeading align="center" eyebrow={<Tx k="com.why.eyebrow">{"Why businesses choose us"}</Tx>} title={<Tx k="com.why.title">{"A partner"}</Tx>} italic={<Tx k="com.why.italic">{"you don't have to manage."}</Tx>} />
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-3">
             {reasons.map((r) => (
               <StaggerItem key={r.title}>

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Phone, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/site/section";
@@ -10,35 +9,14 @@ import { useLanguage } from "@/components/site/languageprovider";
 import { callNowTelLink } from "@/lib/site-config";
 import { trackCallClick } from "@/lib/analytics";
 import { loadScrollMotion, prefersLiteMotion } from "@/lib/motionlite";
-import { LiveSky } from "@/components/sections/livesky";
-import { cn } from "@/lib/utils";
+import { StoryScene } from "@/components/sections/storyscene";
 
 /**
- * Story homepage hero: Eluru farmland at sunrise, drawn in layers
- * (public/scene/, drawn by scripts/makescene.mjs), behind a large two-voice
- * headline (heavy sans, then flowing italic serif) and the call buttons.
- *
- * Motion, in two parts so the first screen never waits for JavaScript:
- *   1. On load, CSS only: the title lines slide up out of a mask and the
- *      nearer fields rise into place (.hero-line-in, .scene-rise).
- *   2. On scroll, GSAP ScrollTrigger, loaded after the page is up: nearer
- *      layers sink faster than far ones, so the land has depth, and the copy
- *      lifts away. On a mouse, the layers also drift with the pointer.
- * Light phones and "reduce motion" skip part 2 entirely (lib/motionlite.ts).
+ * Story homepage hero: the painted Eluru farmland (StoryScene) behind a large
+ * two-voice headline (heavy sans, then flowing italic serif) and the call
+ * buttons. The words slide up on load (CSS, .hero-line-in), and once the page
+ * is up they lift away as you scroll (GSAP). Light phones skip the scroll part.
  */
-// `rise`: the nearer fields rise into place on load. `drift`: clouds wander.
-// Canal glints sit exactly over the paddy, so they share its depth.
-const LAYERS = [
-  { name: "sky", depth: 0 },
-  { name: "clouds", depth: 0.04, drift: true },
-  { name: "birds", depth: 0.07 },
-  { name: "far", depth: 0.12 },
-  { name: "mid", depth: 0.3, rise: true },
-  { name: "canal", depth: 0.3, rise: true },
-  { name: "near", depth: 0.55, rise: true },
-  { name: "front", depth: 0.85, rise: true },
-] as const;
-
 export function StoryHero() {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
@@ -53,49 +31,22 @@ export function StoryHero() {
     (async () => {
       const { gsap } = await loadScrollMotion();
       if (cancelled) return;
-
-      const layers = Array.from(section.querySelectorAll<HTMLElement>("[data-depth]")).filter(
-        (l) => Number(l.dataset.depth) > 0
-      );
       const copy = section.querySelector<HTMLElement>("[data-copy]");
       const scene = section.querySelector<HTMLElement>("[data-scene]");
+      if (!copy || !scene) return;
 
       const ctx = gsap.context(() => {
+        // The copy lifts a little from the start but fades only in the second
+        // half, once the Call buttons have scrolled off the top: a fading
+        // button that is still on screen would cost calls.
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: { trigger: scene, start: "top top", end: "bottom top", scrub: 0.6 },
         });
-        layers.forEach((l) => {
-          const d = Number(l.dataset.depth);
-          tl.to(l, { y: () => window.innerHeight * d * 0.35, duration: 1 }, 0);
-        });
-        // The copy lifts a little from the start but fades only in the second
-        // half, once the Call buttons have scrolled off the top: a fading
-        // button that is still on screen would cost calls.
-        if (copy) {
-          tl.to(copy, { yPercent: -12, duration: 0.75 }, 0);
-          tl.to(copy, { opacity: 0, duration: 0.3 }, 0.5);
-        }
+        tl.to(copy, { yPercent: -12, duration: 0.75 }, 0);
+        tl.to(copy, { opacity: 0, duration: 0.3 }, 0.5);
       }, section);
-
-      // Pointer drift, mouse and trackpad only: nearer layers move further.
-      let onMove: ((e: PointerEvent) => void) | undefined;
-      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        const movers = layers.map((l) => ({
-          d: Number(l.dataset.depth),
-          x: gsap.quickTo(l, "x", { duration: 1.2, ease: "power3" }),
-        }));
-        onMove = (e) => {
-          const nx = e.clientX / window.innerWidth - 0.5;
-          movers.forEach((m) => m.x(-nx * m.d * 40));
-        };
-        window.addEventListener("pointermove", onMove, { passive: true });
-      }
-
-      revert = () => {
-        if (onMove) window.removeEventListener("pointermove", onMove);
-        ctx.revert();
-      };
+      revert = () => ctx.revert();
     })();
 
     return () => {
@@ -110,36 +61,7 @@ export function StoryHero() {
           so extra height lowers the horizon until the words and buttons sit on
           open sky. The fields come up as you scroll. */}
       <div data-scene className="relative min-h-[max(100svh,56rem)] md:min-h-[max(100svh,62rem)]">
-        {/* ── Landscape ── wider than the screen so pointer drift never shows an edge */}
-        <div className="grain absolute inset-0 -z-10" aria-hidden="true">
-          {LAYERS.map((l, i) => (
-            <div key={l.name} data-depth={l.depth} className="absolute inset-y-0 -inset-x-[4%]">
-              {/* Sky and far tree line are painted still (the far line is the
-                  page's largest image, so animating it delayed the first full
-                  paint); the nearer fields rise into place. */}
-              <div
-                className={cn("absolute inset-0", "rise" in l && "scene-rise", "drift" in l && "cloud-drift")}
-                style={"rise" in l ? { animationDelay: `${i * 70}ms` } : undefined}
-              >
-                <Image
-                  src={`/scene/${l.name}.svg`}
-                  alt=""
-                  fill
-                  unoptimized
-                  priority={l.name === "sky" || l.name === "far"}
-                  loading="eager"
-                  sizes="108vw"
-                  className="object-cover object-bottom"
-                />
-                {/* The living sky takes over from the still one once it is running. */}
-                {l.name === "sky" ? <LiveSky mode="day" /> : null}
-              </div>
-            </div>
-          ))}
-          {/* Soft light behind the words, and the land fading into the page below. */}
-          <div className="absolute inset-x-0 top-0 h-[70%] bg-[radial-gradient(ellipse_55%_50%_at_50%_38%,rgba(251,246,236,0.6),rgba(251,246,236,0)_75%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-cream" />
-        </div>
+        <StoryScene />
 
         {/* ── Message ── */}
         <Container className="relative pt-32 pb-40 text-center sm:pt-36 md:pt-40">

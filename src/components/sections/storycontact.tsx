@@ -7,24 +7,53 @@ import { MotionPress } from "@/components/ui/motion-press";
 import { CallbackTrigger } from "@/components/site/callback-dialog";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { useLanguage } from "@/components/site/languageprovider";
+import { hasKey } from "@/lib/i18n";
 import { siteConfig, callNowTelLink, whatsappLink } from "@/lib/site-config";
 import { trackCallClick } from "@/lib/analytics";
 
 /**
- * The last screen: a sunrise sky (the story ends in daylight) with the three
- * ways to reach us. WhatsApp clicks are tracked site wide by ConversionTracker.
+ * The last screen of every page: a sunrise sky with the three ways to reach
+ * us. The sun itself rises in the footer below (footer.tsx), which starts in
+ * the same orange, so the two read as one sky. Pages may pass their own words
+ * (ad pages keep their "today's price" message); otherwise the homepage's
+ * translated wording is used. WhatsApp clicks are tracked site wide by
+ * ConversionTracker.
  */
-export function StoryContact() {
+export function StoryContact({
+  kicker,
+  heavy,
+  italic,
+  lead,
+  whatsappMessage,
+  tKey,
+}: {
+  kicker?: string;
+  heavy?: string;
+  italic?: string;
+  lead?: string;
+  whatsappMessage?: string;
+  /** Translation keys for a page's own words: `<tKey>.kicker`, `.heavy`, `.italic`, `.lead`. */
+  tKey?: string;
+} = {}) {
   const { t } = useLanguage();
+  const custom = heavy !== undefined;
+  const pick = (part: string, english?: string) => {
+    const key = tKey ? `${tKey}.${part}` : "";
+    return key && hasKey(key) ? t(key) : english;
+  };
 
   return (
-    <section id="contact" className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#123049_0%,#1E4A6B_42%,#2F6386_64%,#C98A6A_86%,#F4A24C_100%)] pb-44 pt-28 text-center text-white md:pb-60 md:pt-40">
-      <div
-        className="pointer-events-none absolute bottom-[-18vmin] left-1/2 -z-10 h-[60vmin] w-[60vmin] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,#FFF6DD,rgba(255,212,138,0.7)_40%,rgba(255,196,120,0))]"
-        aria-hidden="true"
-      />
+    <section id="contact" className="storycontact relative isolate overflow-hidden bg-[linear-gradient(180deg,#123049_0%,#1E4A6B_40%,#2F6386_62%,#C98A6A_86%,#F4A24C_100%)] pb-28 pt-28 text-center text-white md:pb-36 md:pt-40">
       <Container>
-        <StoryHeading tone="night" kicker={t("contact.kicker")} heavy={t("contact.heavy")} italic={t("contact.italic")} lead={t("contact.lead")} />
+        <StoryHeading
+          tone="night"
+          // A page's own closing line is usually a full sentence: one size down.
+          size={custom ? "md" : "lg"}
+          kicker={custom ? pick("kicker", kicker) : t("contact.kicker")}
+          heavy={custom ? pick("heavy", heavy) : t("contact.heavy")}
+          italic={custom ? pick("italic", italic) : t("contact.italic")}
+          lead={custom ? pick("lead", lead) : t("contact.lead")}
+        />
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <MotionPress magnetic>
@@ -40,7 +69,7 @@ export function StoryContact() {
           </MotionPress>
           <MotionPress>
             <a
-              href={whatsappLink()}
+              href={whatsappLink(whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 rounded-full bg-[#1FAF5A] px-7 py-4 text-base font-semibold text-white transition-colors hover:bg-[#178F49]"

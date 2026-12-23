@@ -15,6 +15,8 @@ import { StatusTab } from "@/components/site/status-tab";
 import { callNowTelLink } from "@/lib/site-config";
 import { trackCallClick } from "@/lib/analytics";
 import { LanguageSwitch } from "@/components/site/languageswitch";
+import { useLanguage } from "@/components/site/languageprovider";
+import { hasKey } from "@/lib/i18n";
 import { NAV_LINKS, SOLUTION_LINKS } from "@/lib/nav";
 
 /** Scroll distance over which the bar settles from its "at top" to "scrolled" state. */
@@ -94,6 +96,12 @@ export function Header() {
   }, [open]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname?.startsWith(href));
+  // Main menu words follow the language switch (keys nav.home, nav.products, ...).
+  const { t } = useLanguage();
+  const navLabel = (l: { href: string; label: string }) => {
+    const k = `nav.${l.href === "/" ? "home" : l.href.slice(1)}`;
+    return hasKey(k) ? t(k) : l.label;
+  };
 
   // Mobile menu items enter one after another; `--i` feeds the CSS delay.
   let menuIndex = 0;
@@ -163,7 +171,7 @@ export function Header() {
                         isActive(l.href) && "bg-accent text-brand-green"
                       )}
                     >
-                      {l.label}
+                      {navLabel(l)}
                     </Link>
                   ))}
 
@@ -173,7 +181,7 @@ export function Header() {
                     style={stagger()}
                     className="hdr-menu-item mt-4 border-t border-border px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground"
                   >
-                    Solutions
+                    {t("foot.solutions")}
                   </p>
                   {SOLUTION_LINKS.map((l) => (
                     <Link
@@ -217,14 +225,14 @@ export function Header() {
                   aria-current={isActive(l.href) ? "page" : undefined}
                   className="nav-link tap-target-y relative flex items-center px-2.5 py-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-brand-blue-deep/75 transition-colors hover:text-brand-blue-deep aria-[current=page]:text-brand-green xl:px-3"
                 >
-                  {l.label}
+                  {navLabel(l)}
                 </Link>
               ))}
             </nav>
-            {/* Only the homepage is translated so far, so the switch shows there
-                only: in the bar on phones, tablets and wide screens; on laptops
-                the bar is full, so it sits just under the bar instead. */}
-            {home ? <LanguageSwitch className="lg:hidden xl:flex" /> : null}
+            {/* Language switch on every page: in the bar on phones, tablets and
+                wide screens; on laptops the bar is full, so it sits just under
+                the bar instead (row below). */}
+            <LanguageSwitch className="lg:hidden xl:flex" />
             <a
               href={callNowTelLink()}
               onClick={trackCallClick}
@@ -232,23 +240,23 @@ export function Header() {
               className="hidden items-center gap-2 rounded-full bg-brand-blue-deep px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-green-dark md:inline-flex"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
-              Call now
+              {t("hero.call")}
             </a>
           </div>
         </div>
       </div>
 
-      {home ? (
-        <div
-          className={cn(
-            "relative mx-auto flex max-w-7xl justify-center px-4 transition-[opacity,transform] duration-300 sm:px-6",
-            atTop ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
-          )}
-        >
-          <StatusTab />
-          <LanguageSwitch className="absolute right-6 top-2 hidden shadow-soft lg:flex xl:hidden" />
-        </div>
-      ) : null}
+      {/* Under the bar, only while at the top of the page: the homepage's
+          open-now tab, and the laptop-size language switch on every page. */}
+      <div
+        className={cn(
+          "relative mx-auto flex max-w-7xl justify-center px-4 transition-[opacity,transform] duration-300 sm:px-6",
+          atTop ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
+        )}
+      >
+        {home ? <StatusTab /> : null}
+        <LanguageSwitch className="absolute right-6 top-2 hidden shadow-soft lg:flex xl:hidden" />
+      </div>
     </header>
   );
 }

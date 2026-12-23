@@ -4,6 +4,7 @@ import { Stagger, StaggerItem } from "@/components/sections/stagger";
 import { InteractiveCard } from "@/components/ui/interactive-card";
 import { listImages } from "@/lib/logos";
 import { yearsInBusiness } from "@/lib/site-config";
+import { Tx } from "@/components/site/tr";
 
 export function AwardsList() {
   // listImages is the one shared reader (it replaced a local copy of the same
@@ -16,8 +17,9 @@ export function AwardsList() {
     <Section tone="default">
       <Container>
         <SectionHeading
-          eyebrow="Excellence"
-          title="Our Achievements"
+          eyebrow={<Tx k="awards.eyebrow">Excellence</Tx>}
+          title={<Tx k="awards.title">Our</Tx>}
+          italic={<Tx k="awards.italic">achievements.</Tx>}
           lead={`Recognitions and certifications earned over ${yearsInBusiness} years in the field.`}
         />
 

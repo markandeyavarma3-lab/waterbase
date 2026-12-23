@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { Package, Workflow, BadgePercent, Award, ShieldCheck, Users, Map, LifeBuoy, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/site/page-hero";
-import { Section, Container, SectionHeading, Eyebrow } from "@/components/site/section";
+import { Section, Container, SectionHeading } from "@/components/site/section";
 import { Reveal } from "@/components/sections/reveal";
 import { Stagger, StaggerItem } from "@/components/sections/stagger";
 import { InteractiveCard } from "@/components/ui/interactive-card";
 import { Process } from "@/components/sections/process";
-import { ContactActions } from "@/components/site/contact-actions";
+import { StoryDrip } from "@/components/sections/storydrip";
+import { StoryContact } from "@/components/sections/storycontact";
+import { Tr, Tx } from "@/components/site/tr";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { pageMeta } from "@/lib/seo";
 import { experienceText, yearsInBusiness, whatsappLink } from "@/lib/site-config";
@@ -79,11 +81,17 @@ const reasons = [
 export default function ServicesPage() {
   return (
     <div className="theme-warm">
-      <PageHero eyebrow="Services" title="Our Core Services" description="We organize our expertise into three main areas: Complete Irrigation Projects (for farms and commercial spaces), Product Supply, and APMIP Subsidy services." />
+      <PageHero
+        tKey="page.services"
+        eyebrow="Services"
+        title="Our core services,"
+        italic="under one roof."
+        description="We organize our expertise into three main areas: Complete Irrigation Projects (for farms and commercial spaces), Product Supply, and APMIP Subsidy services."
+      />
 
       <Section tone="sky">
         <Container>
-          <SectionHeading eyebrow="What we do" title="Complete solutions, not just products" lead="From the first survey to the final installation and subsidy paperwork, we handle every part of your irrigation project." />
+          <SectionHeading eyebrow={<Tx k="svc.what.eyebrow">{"What we do"}</Tx>} title={<Tx k="svc.what.title">{"Complete solutions,"}</Tx>} italic={<Tx k="svc.what.italic">{"not just products."}</Tx>} lead={<Tx k="svc.what.lead">{"From the first survey to the final installation and subsidy paperwork, we handle every part of your irrigation project."}</Tx>} />
           <Stagger className="mt-12 grid gap-6 sm:grid-cols-1 lg:grid-cols-3">
             {solutions.map((s) => (
               <StaggerItem key={s.title}>
@@ -108,14 +116,19 @@ export default function ServicesPage() {
         </Container>
       </Section>
 
+      <StoryDrip />
+
       <Section tone="field">
         <Container>
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
               <Reveal>
-                <Eyebrow>Full service scope</Eyebrow>
-                <h2 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-[2.5rem]">Handled by an experienced in-house team</h2>
-                <p className="mt-4 text-lg leading-relaxed text-muted-foreground">We take projects from concept to commissioning — and keep them running for years afterwards.</p>
+                <SectionHeading
+                  eyebrow={<Tx k="svc.scope.eyebrow">{"Full service scope"}</Tx>}
+                  title={<Tx k="svc.scope.title">{"Handled by our own team,"}</Tx>}
+                  italic={<Tx k="svc.scope.italic">{"start to finish."}</Tx>}
+                  lead={<Tx k="svc.scope.lead">{"We take projects from concept to commissioning — and keep them running for years afterwards."}</Tx>}
+                />
               </Reveal>
               <Reveal delay={120}>
                 <div className="mt-8 grid grid-cols-3 gap-4">
@@ -128,7 +141,7 @@ export default function ServicesPage() {
                 </div>
               </Reveal>
               <Reveal delay={200}>
-                <Button asChild size="lg" className="mt-8"><a href={whatsappLink()} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="h-5 w-5" /> Talk to our team</a></Button>
+                <Button asChild size="lg" className="mt-8"><a href={whatsappLink()} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="h-5 w-5" /> <Tx k="svc.scope.talk">Talk to our team</Tx></a></Button>
               </Reveal>
             </div>
             <Reveal delay={120}>
@@ -150,11 +163,13 @@ export default function ServicesPage() {
       <Section tone="soil">
         <Container>
           <Reveal>
-            <div className="mx-auto max-w-2xl text-center">
-              <Eyebrow>How we work</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-[2.5rem]">Nine steps, one accountable team</h2>
-              <p className="mt-3 text-muted-foreground">No hand-offs, no finger-pointing. Every stage — from understanding your land to servicing it years later — is handled in-house.</p>
-            </div>
+            <SectionHeading
+              align="center"
+              eyebrow={<Tr k="steps.kicker" />}
+              title={<Tr k="steps.heavy" />}
+              italic={<Tr k="steps.italic" />}
+              lead={<Tr k="steps.lead" />}
+            />
           </Reveal>
           <Process />
         </Container>
@@ -162,7 +177,7 @@ export default function ServicesPage() {
 
       <Section tone="sun">
         <Container>
-          <SectionHeading align="center" eyebrow="Why choose us" title="A partner you can rely on" lead="Not just a supplier — a complete irrigation partner from planning to long-term support." />
+          <SectionHeading align="center" eyebrow={<Tx k="svc.why.eyebrow">{"Why choose us"}</Tx>} title={<Tx k="svc.why.title">{"A partner"}</Tx>} italic={<Tx k="svc.why.italic">{"you can rely on."}</Tx>} lead={<Tx k="svc.why.lead">{"Not just a supplier — a complete irrigation partner from planning to long-term support."}</Tx>} />
           <Stagger className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {reasons.map((r) => (
               <StaggerItem key={r.title}>
@@ -177,16 +192,13 @@ export default function ServicesPage() {
         </Container>
       </Section>
 
-      <Section tone="brand-deep">
-        <Container>
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-green">Start your project</p>
-            <h2 className="mt-3 font-display text-[clamp(1.625rem,4.4vw,2.25rem)] font-bold leading-tight tracking-tight text-heading">Ready to plan your irrigation?</h2>
-            <p className="mt-4 text-lg text-water-deep/70">Tell us about your land and we&apos;ll recommend the right system — and help you access any available government subsidy.</p>
-            <ContactActions size="xl" className="mt-7 justify-center" />
-          </Reveal>
-        </Container>
-      </Section>
+      <StoryContact
+        tKey="svc.cta"
+        kicker="Start your project"
+        heavy="Ready to plan"
+        italic="your irrigation?"
+        lead="Tell us about your land and we'll recommend the right system — and help you access any available government subsidy."
+      />
     </div>
   );
 }

@@ -92,8 +92,10 @@ export default function GetQuotePage() {
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKey="ad.quote"
         badge="Authorised Jain · KSB · Netafim Dealer · Eluru, AP"
-        title="Irrigation, Pumps & Pipes — One Team, Survey to Installation"
+        title="Irrigation, Pumps & Pipes"
+        titleItalic="One Team, Survey to Installation"
         description="Drip and sprinkler systems, KSB pumps, HDPE and PVC pipes, farm supplies and APMIP subsidy help — for farms, nurseries and commercial sites across Andhra Pradesh and Telangana."
         trustPoints={TRUST_POINTS}
         products={LINES}

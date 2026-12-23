@@ -36,8 +36,10 @@ export default function JainSystemsPage() {
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKey="ad.jain"
       badge="Jain Authorized Distributor · Eluru, AP"
-      title="Jain Drip & Sprinkler Systems — Survey, Supply & Installation"
+      title="Jain Drip & Sprinkler Systems"
+      titleItalic="Survey, Supply & Installation"
       description="We're the authorized Jain Irrigation dealer in Eluru. One team handles your site visit, system design, product supply and complete installation — for paddy, banana, sugarcane, nurseries and corporate farms."
       trustPoints={TRUST_POINTS}
       products={PRODUCTS}

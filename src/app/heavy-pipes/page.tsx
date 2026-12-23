@@ -36,8 +36,10 @@ export default function HeavyPipesPage() {
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKey="ad.pipes"
       badge="Authorized Pipe Dealer · Eluru, AP"
-      title="HDPE, PVC & Casing Pipes — Bulk Supply in Eluru"
+      title="HDPE, PVC & Casing Pipes"
+      titleItalic="Bulk Supply in Eluru"
       description="We supply HDPE mainline, PVC column pipes, borewell casing, GI pipes and all fittings for farms, borewells, industries and construction — retail walk-in and contractor bulk pricing."
       trustPoints={TRUST_POINTS}
       products={PRODUCTS}

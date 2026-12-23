@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Container, Section, SectionHeading } from "@/components/site/section";
 import { Reveal } from "@/components/sections/reveal";
+import { Tx } from "@/components/site/tr";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { whatsappLink } from "@/lib/site-config";
 
@@ -32,7 +33,7 @@ export function AskPriceCard({ v, context }: { v: Variant; context: string }) {
         className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-brand-green/30 bg-white px-4 py-2 text-sm font-semibold text-brand-green-dark transition-colors hover:bg-brand-green hover:text-white"
       >
         <WhatsAppIcon className="h-4 w-4" />
-        Ask price on WhatsApp
+        <Tx k="btn.askPrice">Ask price on WhatsApp</Tx>
       </a>
     </div>
   );

@@ -11,8 +11,6 @@ import { StoryApmip } from "@/components/sections/storyapmip";
 import { StoryWhy } from "@/components/sections/storywhy";
 import { StoryVisit } from "@/components/sections/storyvisit";
 import { StoryContact } from "@/components/sections/storycontact";
-import { SmoothScroll } from "@/components/site/smoothscroll";
-import { DropCursor } from "@/components/site/dropcursor";
 import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -30,8 +28,6 @@ export const metadata: Metadata = pageMeta({
 export default function Home() {
   return (
     <div className="theme-warm">
-      <SmoothScroll />
-      <DropCursor />
 
       {/* Story intro: fields at sunrise, what we do, our promise, the drip line, the numbers */}
       <StoryHero />

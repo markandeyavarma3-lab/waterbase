@@ -24,7 +24,8 @@ export type RideItem = {
  * On phones, light devices and "reduce motion" it is a plain row you swipe,
  * snapping card by card.
  */
-export function ProductRide({ items }: { items: RideItem[] }) {
+/** `showAll`: the "Browse all products" button (hidden on /products itself). */
+export function ProductRide({ items, showAll = true }: { items: RideItem[]; showAll?: boolean }) {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const total = String(items.length).padStart(2, "0");
@@ -96,13 +97,15 @@ export function ProductRide({ items }: { items: RideItem[] }) {
             <p className="font-display text-sm font-bold tabular-nums text-white/60" aria-hidden="true">
               <span data-count className="text-white">01</span> / {total}
             </p>
-            <Link
-              href="/products"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-brand-blue-deep"
-            >
-              {t("products.all")}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
+            {showAll ? (
+              <Link
+                href="/products"
+                className="group inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-brand-blue-deep"
+              >
+                {t("products.all")}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            ) : null}
           </div>
         </div>
         <div className="mt-6 hidden h-px w-full bg-white/15 md:block" aria-hidden="true">
@@ -116,7 +119,7 @@ export function ProductRide({ items }: { items: RideItem[] }) {
           {items.map((p, i) => (
             <li key={p.folder} className="w-[min(80vw,22rem)] shrink-0 snap-start md:w-[24rem]">
               <Link
-                href="/products"
+                href={`/products#${p.folder}`}
                 className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white/[0.06] ring-1 ring-white/10 transition-colors hover:bg-white/[0.1]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden">

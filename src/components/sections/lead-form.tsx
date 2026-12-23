@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/site/languageprovider";
+import { hasKey, type MessageKey } from "@/lib/i18n";
 
 /**
  * A throwaway id identifying one submission. Only needs to be unique within a
@@ -51,6 +53,8 @@ function ShakeField({ error, children }: { error?: string; children: ReactNode }
 
 export function LeadForm({ defaultRequirement }: { defaultRequirement?: RequirementValue } = {}) {
   const router = useRouter();
+  // Labels and buttons follow the language switch; the values sent stay English.
+  const { t } = useLanguage();
   const [serverError, setServerError] = useState<string | null>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
 
@@ -106,10 +110,10 @@ export function LeadForm({ defaultRequirement }: { defaultRequirement?: Requirem
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField control={form.control} name="name" render={({ field }) => (
             <FormItem>
-              <FormLabel>Name <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
+              <FormLabel>{t("form.name")} <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
               <ShakeField error={errors.name?.message}>
                 <FormControl>
-                  <Input placeholder="Your full name" autoComplete="name" required aria-required="true" {...field} />
+                  <Input placeholder={t("form.namePlaceholder")} autoComplete="name" required aria-required="true" {...field} />
                 </FormControl>
               </ShakeField>
               <FormMessage />
@@ -118,10 +122,10 @@ export function LeadForm({ defaultRequirement }: { defaultRequirement?: Requirem
 
           <FormField control={form.control} name="mobile" render={({ field }) => (
             <FormItem>
-              <FormLabel>Mobile number <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
+              <FormLabel>{t("form.mobile")} <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
               <ShakeField error={errors.mobile?.message}>
                 <FormControl>
-                  <Input type="tel" inputMode="numeric" placeholder="10-digit mobile" autoComplete="tel" required aria-required="true" {...field} />
+                  <Input type="tel" inputMode="numeric" placeholder={t("form.mobilePlaceholder")} autoComplete="tel" required aria-required="true" {...field} />
                 </FormControl>
               </ShakeField>
               <FormMessage />
@@ -132,9 +136,9 @@ export function LeadForm({ defaultRequirement }: { defaultRequirement?: Requirem
         <FormField control={form.control} name="requirement" render={({ field }) => (
           <FormItem>
             <FormLabel>
-              Reason for callback <span className="font-normal text-muted-foreground">(optional)</span>
+              {t("form.reason")} <span className="font-normal text-muted-foreground">{t("form.optional")}</span>
             </FormLabel>
-            <div role="radiogroup" aria-label="Reason for callback" className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label={t("form.reason")} className="flex flex-wrap gap-2">
               {REQUIREMENT_OPTIONS.map((opt) => {
                 const selected = field.value === opt.value;
                 return (
@@ -152,7 +156,7 @@ export function LeadForm({ defaultRequirement }: { defaultRequirement?: Requirem
                     )}
                   >
                     {selected ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
-                    {opt.label}
+                    {hasKey(`form.req.${opt.value}`) ? t(`form.req.${opt.value}` as MessageKey) : opt.label}
                   </button>
                 );
               })}
@@ -168,13 +172,13 @@ export function LeadForm({ defaultRequirement }: { defaultRequirement?: Requirem
           {form.formState.isSubmitting ? (
             <span key="sending" className="lead-swap inline-flex items-center gap-2">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Sending…
+              {t("btn.sending")}
             </span>
           ) : (
-            <span key="idle" className="lead-swap">Request a callback</span>
+            <span key="idle" className="lead-swap">{t("hero.callback")}</span>
           )}
         </Button>
-        <p className="text-center text-xs text-muted-foreground">We usually call back within a few working hours.</p>
+        <p className="text-center text-xs text-muted-foreground">{t("form.note")}</p>
       </form>
     </Form>
   );

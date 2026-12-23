@@ -7,6 +7,7 @@ import { Section, Container, SectionHeading } from "@/components/site/section";
 import { MediaSlot } from "@/components/site/media-slot";
 import { InteractiveCard } from "@/components/ui/interactive-card";
 import { cn } from "@/lib/utils";
+import { Tx } from "@/components/site/tr";
 
 const CATEGORIES = ["All", "Farm", "APMIP", "Corporate", "Nursery"];
 
@@ -28,7 +29,12 @@ export function Projects() {
   return (
     <Section tone="soil">
       <Container>
-        <SectionHeading eyebrow="What we build" title="The kind of projects we take on" lead="From smallholder farms to large commercial developments — representative categories of the work we do across South India." />
+        <SectionHeading
+          eyebrow={<Tx k="proj.kinds.eyebrow">What we build</Tx>}
+          title={<Tx k="proj.kinds.title">The kind of projects</Tx>}
+          italic={<Tx k="proj.kinds.italic">we take on.</Tx>}
+          lead={<Tx k="proj.kinds.lead">From smallholder farms to large commercial developments — representative categories of the work we do across South India.</Tx>}
+        />
 
         {/* Filter tabs */}
         <div className="mt-8 flex flex-wrap gap-2">

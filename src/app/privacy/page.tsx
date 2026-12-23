@@ -14,7 +14,7 @@ const LAST_UPDATED = "June 2026";
 export default function PrivacyPage() {
   return (
     <div className="theme-warm">
-      <PageHero eyebrow="Legal" title="Privacy Policy" description={`How we handle the information you share with us. Last updated: ${LAST_UPDATED}.`} />
+      <PageHero eyebrow="Legal" tKey="page.privacy" title="Privacy" italic="policy." description={`How we handle the information you share with us. Last updated: ${LAST_UPDATED}.`} />
 
       <Section tone="default">
         <Container>

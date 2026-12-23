@@ -8,7 +8,7 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { ThankYouReturn } from "@/components/sections/thank-you-return";
 import { siteConfig, whatsappLink, fullAddress } from "@/lib/site-config";
 import { Reveal } from "@/components/sections/reveal";
-import { WaterCaustics } from "@/components/site/water-caustics";
+import { StoryScene } from "@/components/sections/storyscene";
 import { WaveTop } from "@/components/site/wave-divider";
 import { ContactActions } from "@/components/site/contact-actions";
 
@@ -60,13 +60,11 @@ export function ThankYou() {
 
   return (
     <div className="theme-warm">
-      <section className="relative isolate overflow-hidden bg-sunrise text-water-deep bg-grain">
-        <div className="absolute inset-0 z-0">
-          <WaterCaustics />
-        </div>
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.025] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden="true" />
+      {/* The painted farmland at sunrise (StoryScene) behind the confirmation. */}
+      <section className="relative isolate min-h-[max(100svh,52rem)] overflow-hidden bg-cream text-water-deep">
+        <StoryScene />
 
-        <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 py-16 text-center sm:px-6 sm:py-24 md:pt-32">
+        <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pb-52 pt-28 text-center sm:px-6 sm:pt-32 md:pt-36">
           <Reveal>
             <div className="relative flex h-20 w-20 items-center justify-center">
               <span className="motion-ripple absolute inset-0 rounded-full border-2 border-[#5BB8E8]/50" style={{ animation: "ripple-ping 1.8s ease-out infinite" }} aria-hidden="true" />
