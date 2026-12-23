@@ -10,9 +10,11 @@ import { useLanguage } from "@/components/site/languageprovider";
 import { callNowTelLink } from "@/lib/site-config";
 import { trackCallClick } from "@/lib/analytics";
 import { loadScrollMotion, prefersLiteMotion } from "@/lib/motionlite";
+import { LiveSky } from "@/components/sections/livesky";
+import { cn } from "@/lib/utils";
 
 /**
- * Story homepage hero: Eluru farmland at sunrise, drawn in five layers
+ * Story homepage hero: Eluru farmland at sunrise, drawn in layers
  * (public/scene/, drawn by scripts/makescene.mjs), behind a large two-voice
  * headline (heavy sans, then flowing italic serif) and the call buttons.
  *
@@ -24,12 +26,17 @@ import { loadScrollMotion, prefersLiteMotion } from "@/lib/motionlite";
  *      lifts away. On a mouse, the layers also drift with the pointer.
  * Light phones and "reduce motion" skip part 2 entirely (lib/motionlite.ts).
  */
+// `rise`: the nearer fields rise into place on load. `drift`: clouds wander.
+// Canal glints sit exactly over the paddy, so they share its depth.
 const LAYERS = [
   { name: "sky", depth: 0 },
+  { name: "clouds", depth: 0.04, drift: true },
+  { name: "birds", depth: 0.07 },
   { name: "far", depth: 0.12 },
-  { name: "mid", depth: 0.3 },
-  { name: "near", depth: 0.55 },
-  { name: "front", depth: 0.85 },
+  { name: "mid", depth: 0.3, rise: true },
+  { name: "canal", depth: 0.3, rise: true },
+  { name: "near", depth: 0.55, rise: true },
+  { name: "front", depth: 0.85, rise: true },
 ] as const;
 
 export function StoryHero() {
@@ -110,17 +117,22 @@ export function StoryHero() {
               {/* Sky and far tree line are painted still (the far line is the
                   page's largest image, so animating it delayed the first full
                   paint); the nearer fields rise into place. */}
-              <div className={l.depth >= 0.3 ? "scene-rise absolute inset-0" : "absolute inset-0"} style={{ animationDelay: `${i * 80}ms` }}>
+              <div
+                className={cn("absolute inset-0", "rise" in l && "scene-rise", "drift" in l && "cloud-drift")}
+                style={"rise" in l ? { animationDelay: `${i * 70}ms` } : undefined}
+              >
                 <Image
                   src={`/scene/${l.name}.svg`}
                   alt=""
                   fill
                   unoptimized
-                  priority={i < 2}
+                  priority={l.name === "sky" || l.name === "far"}
                   loading="eager"
                   sizes="108vw"
                   className="object-cover object-bottom"
                 />
+                {/* The living sky takes over from the still one once it is running. */}
+                {l.name === "sky" ? <LiveSky mode="day" /> : null}
               </div>
             </div>
           ))}

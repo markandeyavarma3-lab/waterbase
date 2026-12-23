@@ -21,12 +21,16 @@ const MORE = [
 
 const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
 
-export function Crops({ limit }: { limit?: number }) {
-  // Only show crops that actually have photos in /public/crops/<slug>/.
+/** Crops that actually have photos in /public/crops/<slug>/, in display order. */
+export function cropsWithPhotos(limit?: number) {
   const all = cropNames
     .map((name) => ({ name, images: listLogos(`crops/${slug(name)}`).map((l) => l.src) }))
     .filter((c) => c.images.length > 0);
-  const crops = limit ? all.slice(0, limit) : all;
+  return limit ? all.slice(0, limit) : all;
+}
+
+export function Crops({ limit }: { limit?: number }) {
+  const crops = cropsWithPhotos(limit);
 
   return (
     <section className="wave-top relative isolate overflow-hidden tint-wash-field">

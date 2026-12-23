@@ -146,8 +146,7 @@ const SUN_X = 800;
 const sky = svg(
   `<rect width="${W}" height="${H}" fill="url(#sky)"/>
    <circle cx="${SUN_X}" cy="610" r="520" fill="url(#glow)"/>
-   <circle cx="${SUN_X}" cy="610" r="70" fill="url(#sun)"/>
-   ${cloud(230, 170, 1.15)}${cloud(1330, 120, 1)}${cloud(1480, 330, 0.6)}${cloud(120, 380, 0.55)}`,
+   <circle cx="${SUN_X}" cy="610" r="70" fill="url(#sun)"/>`,
   `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
      <stop offset="0" stop-color="#8CC8EA"/><stop offset="0.32" stop-color="#BFE2F3"/>
      <stop offset="0.56" stop-color="#EAF0E6"/><stop offset="0.68" stop-color="#FBEBD0"/>
@@ -155,7 +154,40 @@ const sky = svg(
    </linearGradient>
    <radialGradient id="glow"><stop offset="0" stop-color="#FFE3B3" stop-opacity="0.95"/><stop offset="0.45" stop-color="#FDEBCF" stop-opacity="0.45"/><stop offset="1" stop-color="#FDEBCF" stop-opacity="0"/></radialGradient>
    <radialGradient id="sun"><stop offset="0" stop-color="#FFF8E8"/><stop offset="0.7" stop-color="#FFE9BE"/><stop offset="1" stop-color="#FFE2AC" stop-opacity="0"/></radialGradient>
-   <radialGradient id="cloud"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="0.65" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>`
+`
+);
+
+// Clouds: their own layer, so the page can let them drift slowly (StoryHero).
+const clouds = svg(
+  `${cloud(230, 170, 1.15)}${cloud(1330, 120, 1)}${cloud(1480, 330, 0.6)}${cloud(120, 380, 0.55)}${cloud(760, 90, 0.7)}`,
+  `<radialGradient id="cloud"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="0.65" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>`
+);
+
+/* Animated layers. The motion is CSS inside the SVG, which browsers run even
+   when the SVG is shown as an <img>, so it costs no JavaScript; each file also
+   stops its own motion for visitors who ask for reduced motion. */
+const still = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }";
+
+// Birds: a loose flock crossing the upper sky, each flapping at its own pace.
+let birdsBody = "";
+{
+  const flock = [[0, 0, 1], [38, 14, 0.8], [70, -6, 0.9], [22, 34, 0.7], [104, 20, 0.75]];
+  flock.forEach(([dx, dy, sc], i) => {
+    const w = 15 * sc;
+    birdsBody += `<g transform="translate(${dx} ${dy})"><path class="wing" style="animation-delay:-${(i * 0.23).toFixed(2)}s" d="M${-w},0 Q${-w / 2},${-w * 0.55} 0,0 Q${w / 2},${-w * 0.55} ${w},0" fill="none" stroke="#3E5A66" stroke-width="2.2" stroke-linecap="round"/></g>`;
+  });
+}
+const birds = svg(
+  `<style>
+     .flock { animation: fly 46s linear infinite; }
+     .flock2 { animation: fly 60s linear infinite; animation-delay: -27s; }
+     .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: flap 0.9s ease-in-out infinite alternate; }
+     @keyframes fly { from { transform: translate(-260px, 30px); } to { transform: translate(1880px, -40px); } }
+     @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-0.35); } }
+     ${still}
+   </style>
+   <g class="flock" opacity="0.75"><g transform="translate(0 250)">${birdsBody}</g></g>
+   <g class="flock2" opacity="0.55"><g transform="translate(0 150) scale(0.7)">${birdsBody}</g></g>`
 );
 
 // Far: a low hazy ridge with a tree line of palms and orchard trees.
@@ -205,6 +237,28 @@ for (const [x, r] of [[440, 15], [500, 11], [1130, 12], [1170, 16]]) {
   midBody += tree(x, ridgeY(x, ...MID) + 8, r, "#79AE6E", "#8DBE7C");
 }
 midBody += contour(MID[0], MID[1], "#EEF7D6", 3, ' opacity="0.8"');
+// Canal glints (StoryHero lays canal.svg over mid.svg at the same depth).
+let canalGlints = "";
+{
+  // Same shape as the canal drawn in mid.svg: top edge and widening depth.
+  const lines = [[0.3, 1.4, 7], [0.55, 2, 9.5], [0.8, 2.6, 12]];
+  lines.forEach(([f, wdt, dur], i) => {
+    const pts = [];
+    for (let x = 960; x <= W + 60; x += 40) {
+      const t = (x - 880) / (W + 60 - 880);
+      pts.push([x, ridgeY(x, MID[0] + 18 + t * 34, MID[1]) + (1.5 + 22 * t ** 1.6) * f]);
+    }
+    canalGlints += `<path class="glint" style="animation-duration:${dur}s;animation-delay:-${i * 2}s" d="${smooth(pts)}" fill="none" stroke="#FFFFFF" stroke-width="${wdt}" stroke-linecap="round" stroke-dasharray="10 46" opacity="0.85"/>`;
+  });
+}
+const canal = svg(
+  `<style>
+     .glint { animation: glint linear infinite; }
+     @keyframes glint { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -280; } }
+     ${still}
+   </style>${canalGlints}`
+);
+
 const mid = svg(
   midBody,
   hillGrad("mid", "#CDE8A4", "#A7D27C") +
@@ -271,7 +325,7 @@ for (const [x, h, lean] of [[70, 150, -9], [190, 112, 7], [632, 92, -7], [972, 1
 const duskridge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${DUSK_H}" preserveAspectRatio="xMidYMax slice">${duskBody}</svg>\n`;
 
 mkdirSync(OUT, { recursive: true });
-for (const [name, content] of Object.entries({ sky, far, mid, near, front, duskridge })) {
+for (const [name, content] of Object.entries({ sky, clouds, birds, far, mid, canal, near, front, duskridge })) {
   writeFileSync(new URL(`${name}.svg`, OUT), content);
   console.log(`${name}.svg  ${(content.length / 1024).toFixed(1)} KB`);
 }

@@ -7,6 +7,7 @@ import { CountUp } from "@/components/sections/count-up";
 import { useLanguage } from "@/components/site/languageprovider";
 import { siteConfig } from "@/lib/site-config";
 import { loadScrollMotion, prefersLiteMotion } from "@/lib/motionlite";
+import { LiveSky } from "@/components/sections/livesky";
 import type { MessageKey } from "@/lib/i18n";
 
 /**
@@ -35,6 +36,7 @@ const STARS = (() => {
 export function StorySunrise() {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
+  const dawnRef = useRef(0);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -53,7 +55,16 @@ export function StorySunrise() {
       const ctx = gsap.context(() => {
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.6 },
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.6,
+            // The live sky follows the same night-to-sunrise progress.
+            onUpdate: (st) => {
+              dawnRef.current = Math.min(1, Math.max(0, (st.progress - 0.15) / 0.6));
+            },
+          },
         });
         // Hold the night a moment so the numbers count up under the stars.
         tl.fromTo(q("[data-stars]"), { opacity: 1 }, { opacity: 0, duration: 0.45 }, 0.15)
@@ -112,6 +123,8 @@ export function StorySunrise() {
           className="absolute left-1/2 top-[72%] h-[110vmin] w-[150vmin] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,214,150,0.75),rgba(255,190,120,0.25)_55%,rgba(255,190,120,0))]"
           aria-hidden="true"
         />
+        {/* Living sky (stars twinkle, horizon warms); covers the still sky once running. */}
+        <LiveSky mode="dawn" dawn={dawnRef} />
         <div
           data-sun
           className="absolute left-1/2 top-[64%] h-[22vmin] w-[22vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,#FFF8E6,#FFE3A6_55%,rgba(255,214,140,0.5)_80%,rgba(255,214,140,0))]"

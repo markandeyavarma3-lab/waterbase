@@ -5,7 +5,7 @@ import { Reveal } from "@/components/sections/reveal";
 import { MediaSlot } from "@/components/site/media-slot";
 import { experienceText } from "@/lib/site-config";
 
-const reasons: { icon: LucideIcon; title: string; desc: string }[] = [
+export const reasons: { icon: LucideIcon; title: string; desc: string }[] = [
   { icon: Award, title: `${experienceText} of experience`, desc: "Irrigation for commercial sites and large farms across South India — on the same land, season after season." },
   { icon: ShieldCheck, title: "Authorised & genuine", desc: "Official dealer of Jain Irrigation, KSB and Netafim — manufacturer-backed product, no grey-market stock." },
   { icon: Users, title: "In-house delivery", desc: "20+ team, 15+ field technicians and dedicated install crews. We do not subcontract the work you hired us for." },
