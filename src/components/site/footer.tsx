@@ -37,9 +37,12 @@ export function Footer() {
             <p className="mt-2 text-sm text-white/55"><Tx k="foot.since">Eluru, Andhra Pradesh · since</Tx> {siteConfig.since}</p>
           </div>
           <div className="flex flex-wrap gap-3">
+            {/* No data-gtm marker on purpose: the site-wide ConversionTracker
+                counts this call. A call_now… marker would make it skip the
+                link, and the footer (a server component) cannot count it
+                itself. trackingmarkers.test.ts checks this. */}
             <a
               href={callNowTelLink()}
-              data-gtm="call_now_footer"
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-blue-deep transition-colors hover:bg-cream"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
