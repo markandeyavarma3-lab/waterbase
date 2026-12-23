@@ -454,15 +454,13 @@
    active image is mounted now (see crop-card.tsx), so the old approach of
    stacking every image and toggling opacity is gone — this replaces it. */
 /* ── Site header (scroll-driven, no JS animation library) ─────────────────
-   header.tsx writes two custom properties on <header> once per animation frame:
-     --hdr-p         0 → 1 over the first 120px of scroll
-     --hdr-progress  0 → 1 over the whole page
-   Everything visual is a calc() of those. The short transitions stand in for
+   header.tsx writes --hdr-p on <header> once per animation frame (0 → 1 over
+   the first 120px of scroll); the reading line has its own --p (see
+   "Reading line"). Everything visual is a calc() of those. The short transitions stand in for
    the spring smoothing the framer-motion version had. Values are the same as
    before: bar 62→54px, rail padding 12→6px, veil 0.06→0.38, shadow 0→0.08. */
 .site-header {
   --hdr-p: 0;
-  --hdr-progress: 0;
 }
 .hdr-rail {
   padding-block: calc(12px - 6px * var(--hdr-p));
@@ -476,11 +474,6 @@
 .hdr-veil {
   opacity: calc(0.6 + 0.35 * var(--hdr-p));
   transition: opacity 200ms ease-out;
-}
-.hdr-progress {
-  transform: scaleX(var(--hdr-progress));
-  transform-origin: left;
-  transition: transform 120ms linear;
 }
 .nav-link { position: relative; }
 .nav-link::after {
@@ -576,7 +569,7 @@
   to   { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hdr-rail, .hdr-bar, .hdr-veil, .hdr-progress { transition: none; }
+  .hdr-rail, .hdr-bar, .hdr-veil { transition: none; }
   .hdr-menu-item { animation: none; }
 }
 
@@ -1573,3 +1566,126 @@ body.living-mesh { background: #FBF6EC; }
    of the cream page. */
 .footer-sky { background: linear-gradient(180deg, #FBF6EC 0%, #F6D9AE 45%, #F4A24C 100%); }
 body:has(.storycontact) .footer-sky { background: linear-gradient(180deg, #F4A24C 0%, #F7B566 100%); }
+
+/* ══ Motion, round 4: every page ═══════════════════════════════════════════
+   Light phones keep all of this: it is CSS transitions and scroll timelines,
+   no JavaScript per frame. "Reduce motion" and no-JavaScript visitors get the
+   finished state. */
+
+/* ── Line reveals (storykit StoryHeading, section.tsx SectionHeading) ──
+   When a heading scrolls into view (<Reveal> sets data-shown) the small
+   label's rules draw outward from the words, each voice of the title slides
+   up from behind its mask (the italic a beat later), then the intro fades up.
+   The mask is padded so Telugu / Hindi signs above and below are never cut. */
+.reveal.reveal-lines { opacity: 1; transform: none; will-change: auto; }
+.line-mask { display: block; overflow: clip; padding-block: 0.16em; margin-block: -0.16em; }
+.reveal-lines .line-in { transform: translateY(108%); transition: transform 1.05s var(--ease-out-expo); }
+.reveal-lines .line-italic .line-in { transition-delay: 0.12s; }
+.reveal-lines .kicker { opacity: 0; transition: opacity 0.6s ease; }
+.reveal-lines .kicker-rule { transform: scaleX(0); transition: transform 0.9s var(--ease-out-expo) 0.15s; }
+.reveal-lines .kicker-rule-l { transform-origin: right; }
+.reveal-lines .kicker-rule-r { transform-origin: left; }
+.reveal-lines .line-fade {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.8s var(--ease-out-expo) 0.3s, transform 0.8s var(--ease-out-expo) 0.3s;
+}
+/* Closing block: the two voices come in from opposite sides instead. */
+.reveal-slide .line-mask { overflow: visible; }
+.reveal-slide .line-in { opacity: 0; transition: transform 1.2s var(--ease-out-expo), opacity 0.8s ease; }
+.reveal-slide .line-heavy .line-in { transform: translateX(-12%); }
+.reveal-slide .line-italic .line-in { transform: translateX(12%); }
+.reveal-lines[data-shown] :is(.line-in, .line-fade) { opacity: 1; transform: none; }
+.reveal-lines[data-shown] .kicker { opacity: 1; }
+.reveal-lines[data-shown] .kicker-rule { transform: none; }
+
+/* ── Reading line (header.tsx) ──
+   Water fills along the very top edge as you read, with a bright drop at its
+   tip. It sits outside the bar, so it stays while the bar hides. */
+.read-line { --p: 0; position: fixed; inset: 0 0 auto 0; z-index: 60; height: 3px; pointer-events: none; }
+.read-line-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #3FB873, #2A7CAC 70%, #7CC8F0);
+  clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0);
+  transition: clip-path 120ms linear;
+}
+.read-line-tip {
+  position: absolute;
+  top: -3px;
+  left: calc(var(--p) * 100%);
+  width: 9px;
+  height: 9px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, #9BD9F7 60%, rgb(155 217 247 / 0) 72%);
+  box-shadow: 0 0 10px 3px rgb(124 200 240 / 0.55);
+  opacity: min(1, calc(var(--p) * 60));
+  transition: left 120ms linear;
+}
+
+/* ── Footer sunrise (footer.tsx) ──
+   As the band scrolls into view the sun climbs from behind the palms and
+   brightens, and the ridge settles into place. Scroll driven, so it needs no
+   JavaScript; browsers without scroll timelines show the risen sun. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-sun {
+      animation: footer-sun-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+    .footer-ridge {
+      animation: footer-ridge-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+@keyframes footer-sun-rise {
+  from { transform: translateY(40%) scale(0.8); opacity: 0.4; }
+  to   { transform: none; opacity: 1; }
+}
+@keyframes footer-ridge-settle {
+  from { transform: translateY(14%); }
+  to   { transform: none; }
+}
+
+/* ── Call badge (storycontact.tsx) ──
+   Spins into place the first time it scrolls into view; the ring of words
+   then keeps turning slowly. */
+.reveal.reveal-badge { opacity: 1; transform: none; will-change: auto; }
+.reveal-badge .call-badge-spin {
+  opacity: 0;
+  transform: rotate(-160deg) scale(0.55);
+  transition: transform 1.5s var(--ease-out-expo) 0.25s, opacity 0.6s ease 0.25s;
+}
+.reveal-badge[data-shown] .call-badge-spin { opacity: 1; transform: none; }
+.call-badge-ring { animation: badge-turn 26s linear infinite; }
+@keyframes badge-turn { to { transform: rotate(360deg); } }
+
+/* ── Phone menu (header.tsx) ──
+   The menu opens as a ripple of cream spreading from the menu button, and
+   drains back into it on close. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-water[data-state="open"] { animation: menu-water-in 0.6s var(--ease-out-expo) both; }
+  .menu-water[data-state="closed"] { animation: menu-water-out 0.35s cubic-bezier(0.7, 0, 0.84, 0) both; }
+}
+@keyframes menu-water-in {
+  from { clip-path: circle(0% at 2.25rem 2rem); }
+  to   { clip-path: circle(150% at 2.25rem 2rem); }
+}
+@keyframes menu-water-out {
+  from { clip-path: circle(150% at 2.25rem 2rem); }
+  to   { clip-path: circle(0% at 2.25rem 2rem); }
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .reveal-lines :is(.line-in, .line-fade), .reveal-badge .call-badge-spin { opacity: 1; transform: none; transition: none; }
+  .reveal-lines .kicker { opacity: 1; transition: none; }
+  .reveal-lines .kicker-rule { transform: none; transition: none; }
+  .read-line-fill, .read-line-tip { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-badge-ring { animation: none; }
+}

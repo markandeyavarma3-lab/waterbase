@@ -16,11 +16,14 @@ import { Tx } from "@/components/site/tr";
  */
 export function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden bg-night text-white/70">
+    <footer className="relative isolate overflow-clip bg-night text-white/70">
       {/* ── Sunrise over the ridge ── (band colours: globals.css .footer-sky) */}
-      <div className="footer-sky relative overflow-hidden pt-[clamp(2.5rem,7vw,7rem)]" aria-hidden="true">
-        <div className="absolute bottom-[6%] left-1/2 h-[64vmin] w-[64vmin] -translate-x-1/2 translate-y-1/3 rounded-full bg-[radial-gradient(closest-side,#FFF6DD,rgba(255,212,138,0.75)_38%,rgba(255,196,120,0))]" />
-        <Image src="/scene/duskridge.svg" alt="" width={1600} height={360} unoptimized className="relative block h-auto w-full" />
+      {/* As the band scrolls into view the sun climbs and brightens and the
+          ridge settles (globals.css "Footer sunrise"); "clip", not "hidden",
+          so the browser's view timeline can track them. */}
+      <div className="footer-sky relative overflow-clip pt-[clamp(2.5rem,7vw,7rem)]" aria-hidden="true">
+        <div className="footer-sun absolute bottom-[6%] left-1/2 h-[64vmin] w-[64vmin] -translate-x-1/2 translate-y-1/3 rounded-full bg-[radial-gradient(closest-side,#FFF6DD,rgba(255,212,138,0.75)_38%,rgba(255,196,120,0))]" />
+        <Image src="/scene/duskridge.svg" alt="" width={1600} height={360} unoptimized className="footer-ridge relative block h-auto w-full" />
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8">

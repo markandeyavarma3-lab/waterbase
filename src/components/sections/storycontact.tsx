@@ -3,6 +3,7 @@
 import { ArrowRight, Clock, Phone } from "lucide-react";
 import { Container } from "@/components/site/section";
 import { StoryHeading } from "@/components/sections/storykit";
+import { Reveal } from "@/components/sections/reveal";
 import { MotionPress } from "@/components/ui/motion-press";
 import { CallbackTrigger } from "@/components/site/callback-dialog";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
@@ -43,10 +44,12 @@ export function StoryContact({
   };
 
   return (
-    <section id="contact" className="storycontact relative isolate overflow-hidden bg-[linear-gradient(180deg,#123049_0%,#1E4A6B_40%,#2F6386_62%,#C98A6A_86%,#F4A24C_100%)] pb-28 pt-28 text-center text-white md:pb-36 md:pt-40">
+    <section id="contact" className="storycontact relative isolate overflow-clip bg-[linear-gradient(180deg,#123049_0%,#1E4A6B_40%,#2F6386_62%,#C98A6A_86%,#F4A24C_100%)] pb-28 pt-28 text-center text-white md:pb-36 md:pt-40">
+      <CallBadge label={t("hero.call")} />
       <Container>
         <StoryHeading
           tone="night"
+          motion="slide"
           // A page's own closing line is usually a full sentence: one size down.
           size={custom ? "md" : "lg"}
           kicker={custom ? pick("kicker", kicker) : t("contact.kicker")}
@@ -92,5 +95,39 @@ export function StoryContact({
         </p>
       </Container>
     </section>
+  );
+}
+
+/**
+ * Round call badge beside the closing heading on laptops: a ring of words that
+ * turns slowly around a phone button. It spins into place the first time it
+ * scrolls into view (globals.css "Call badge"). The ring keeps the brand name
+ * in English in every language; the link's label follows the language switch.
+ */
+function CallBadge({ label }: { label: string }) {
+  return (
+    <Reveal className="reveal-badge absolute right-4 top-10 hidden size-28 lg:block xl:right-[7%] xl:top-14 xl:size-40">
+      <a
+        href={callNowTelLink()}
+        onClick={trackCallClick}
+        data-gtm="call_now_badge"
+        aria-label={label}
+        className="call-badge-spin group relative block size-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      >
+        <svg viewBox="0 0 200 200" className="call-badge-ring absolute inset-0 size-full" aria-hidden="true">
+          <defs>
+            <path id="callbadgering" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
+          </defs>
+          <text className="fill-white/90 font-display text-[15px] font-bold uppercase">
+            <textPath href="#callbadgering" textLength="500" lengthAdjust="spacing">
+              {`Call Waterbase · Eluru · since ${siteConfig.since} ·`}
+            </textPath>
+          </text>
+        </svg>
+        <span className="absolute inset-[29%] grid place-items-center rounded-full bg-white text-brand-blue-deep shadow-[0_12px_30px_-10px_rgba(10,27,39,0.6)] transition-transform duration-300 ease-out-expo group-hover:scale-110">
+          <Phone className="h-1/3 w-1/3" aria-hidden="true" />
+        </span>
+      </a>
+    </Reveal>
   );
 }

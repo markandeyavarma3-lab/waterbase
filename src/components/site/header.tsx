@@ -37,8 +37,8 @@ const SETTLE_PX = 120;
  * to load fast on a phone.
  *
  * Now: one passive scroll listener, throttled to one write per animation frame,
- * sets two CSS custom properties on <header> (`--hdr-p` 0→1 and
- * `--hdr-progress` 0→1). Every visual is a `calc()` of those in globals.css
+ * sets `--hdr-p` 0→1 on <header> and the reading progress `--p` 0→1 on the
+ * reading line above it. Every visual is a `calc()` of those in globals.css
  * (`.hdr-*`), and a short CSS transition stands in for the spring's smoothing.
  * Scrolling causes ZERO React re-renders; state changes only at the two
  * thresholds that genuinely change markup (hide/show, and the wordmark loop).
@@ -52,6 +52,7 @@ export function Header() {
   const [hidden, setHidden] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const lastY = useRef(0);
+  const readRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -65,8 +66,9 @@ export function Header() {
 
       if (el) {
         el.style.setProperty("--hdr-p", Math.min(1, Math.max(0, y / SETTLE_PX)).toFixed(3));
-        el.style.setProperty("--hdr-progress", (max > 0 ? Math.min(1, y / max) : 0).toFixed(4));
       }
+      // The reading line lives outside the bar, so it stays while the bar hides.
+      readRef.current?.style.setProperty("--p", (max > 0 ? Math.min(1, y / max) : 0).toFixed(4));
 
       const delta = y - lastY.current;
       setAtTop(y < 90);
@@ -110,6 +112,13 @@ export function Header() {
   const home = pathname === "/";
 
   return (
+    <>
+    {/* Reading line: water filling along the very top edge as you read, with
+        a bright drop at its tip (globals.css "Reading line"). */}
+    <div ref={readRef} className="read-line" aria-hidden="true">
+      <span className="read-line-fill" />
+      <span className="read-line-tip" />
+    </div>
     <header
       ref={headerRef}
       className={cn(
@@ -119,11 +128,6 @@ export function Header() {
         hidden ? "-translate-y-full" : "translate-y-0"
       )}
     >
-      {/* Reading progress — a hairline at the very top edge of the viewport. */}
-      <div
-        className="hdr-progress absolute inset-x-0 top-0 z-10 h-0.5 bg-gradient-to-r from-brand-green to-brand-blue"
-        aria-hidden="true"
-      />
 
       {/* ── SLIM BAR ────────────────────────────────────────────
           Full width and quiet. On the homepage it starts clear over the
@@ -152,7 +156,7 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               {/* Never wider than the screen — w-72 alone overflowed a 320px phone */}
-              <SheetContent side="left" className="w-[min(18rem,85vw)]">
+              <SheetContent side="left" className="menu-water w-[min(18rem,85vw)]">
                 <SheetHeader>
                   <SheetTitle className="font-display">Menu</SheetTitle>
                   <SheetDescription className="sr-only">Site navigation</SheetDescription>
@@ -258,5 +262,6 @@ export function Header() {
         <LanguageSwitch className="absolute right-6 top-2 hidden shadow-soft lg:flex xl:hidden" />
       </div>
     </header>
+    </>
   );
 }

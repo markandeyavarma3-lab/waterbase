@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/sections/reveal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -7,7 +8,8 @@ import { cn } from "@/lib/utils";
  * (heavy sans, then flowing italic serif).
  *
  * No hooks here, so these render on the server too; sections pass in text that
- * they have already translated.
+ * they have already translated. StoryHeading plays the line reveal (globals.css
+ * "Line reveals") through <Reveal> when it scrolls into view.
  */
 
 export type StoryTone = "cream" | "night" | "white" | "field";
@@ -29,9 +31,9 @@ export function StoryKicker({ children, tone = "cream", className }: { children:
         className
       )}
     >
-      <span className="hidden h-px w-12 bg-current opacity-50 sm:block" aria-hidden="true" />
+      <span className="kicker-rule kicker-rule-l hidden h-px w-12 bg-current opacity-50 sm:block" aria-hidden="true" />
       {children}
-      <span className="hidden h-px w-12 bg-current opacity-50 sm:block" aria-hidden="true" />
+      <span className="kicker-rule kicker-rule-r hidden h-px w-12 bg-current opacity-50 sm:block" aria-hidden="true" />
     </p>
   );
 }
@@ -54,25 +56,30 @@ export function StoryTitle({
   const heavySize = size === "lg" ? "text-[clamp(2.1rem,5.2vw,4.4rem)]" : "text-[clamp(1.8rem,3.8vw,3.1rem)]";
   const italicSize = size === "lg" ? "text-[clamp(2.3rem,5.8vw,4.9rem)]" : "text-[clamp(2rem,4.2vw,3.4rem)]";
   return (
+    // Each voice sits in its own mask (`line-mask`) so it can slide up from
+    // behind it; still text until a parent <Reveal> marks it shown. The size
+    // is on the mask so its padding (for Telugu / Hindi signs) scales with it.
     <Tag className={cn("text-balance", className)}>
-      <span
-        className={cn(
-          "block font-display font-extrabold leading-[1] tracking-[-0.04em]",
-          heavySize,
-          tone === "night" ? "text-white" : "text-brand-blue-deep"
-        )}
-      >
-        {heavy}
-      </span>
-      {italic ? (
+      <span className={cn("line-mask line-heavy", heavySize)}>
         <span
           className={cn(
-            "block font-serif font-normal italic leading-[1.05] tracking-[-0.015em]",
-            italicSize,
-            tone === "night" ? "text-brand-green-light" : "text-brand-green"
+            "line-in block font-display font-extrabold leading-[1] tracking-[-0.04em]",
+            tone === "night" ? "text-white" : "text-brand-blue-deep"
           )}
         >
-          {italic}
+          {heavy}
+        </span>
+      </span>
+      {italic ? (
+        <span className={cn("line-mask line-italic", italicSize)}>
+          <span
+            className={cn(
+              "line-in block font-serif font-normal italic leading-[1.05] tracking-[-0.015em]",
+              tone === "night" ? "text-brand-green-light" : "text-brand-green"
+            )}
+          >
+            {italic}
+          </span>
         </span>
       ) : null}
     </Tag>
@@ -88,6 +95,7 @@ export function StoryHeading({
   tone = "cream",
   align = "center",
   size = "lg",
+  motion = "rise",
   className,
 }: {
   kicker?: ReactNode;
@@ -97,16 +105,18 @@ export function StoryHeading({
   tone?: StoryTone;
   align?: "center" | "left";
   size?: "lg" | "md";
+  /** `rise`: lines slide up from their masks. `slide`: the two voices come in from opposite sides. */
+  motion?: "rise" | "slide";
   className?: string;
 }) {
   return (
-    <div className={cn(align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-2xl", className)}>
+    <Reveal className={cn("reveal-lines", motion === "slide" && "reveal-slide", align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-2xl", className)}>
       {kicker ? <StoryKicker tone={tone}>{kicker}</StoryKicker> : null}
       <StoryTitle heavy={heavy} italic={italic} tone={tone} size={size} className={kicker ? "mt-5" : undefined} />
       {lead ? (
         <p
           className={cn(
-            "mt-5 text-base leading-relaxed sm:text-lg",
+            "line-fade mt-5 text-base leading-relaxed sm:text-lg",
             align === "center" && "mx-auto max-w-xl",
             tone === "night" ? "text-white/75" : "text-water-deep/80"
           )}
@@ -114,6 +124,6 @@ export function StoryHeading({
           {lead}
         </p>
       ) : null}
-    </div>
+    </Reveal>
   );
 }

@@ -74,9 +74,9 @@ export function Eyebrow({ children, onDark = false, center = false, className }:
       onDark ? "text-brand-green-light" : "text-brand-green-dark",
       className
     )}>
-      <span className="h-px w-10 bg-current opacity-50" aria-hidden="true" />
+      <span className="kicker-rule kicker-rule-l h-px w-10 bg-current opacity-50" aria-hidden="true" />
       {children}
-      {center ? <span className="h-px w-10 bg-current opacity-50" aria-hidden="true" /> : null}
+      {center ? <span className="kicker-rule kicker-rule-r h-px w-10 bg-current opacity-50" aria-hidden="true" /> : null}
     </p>
   );
 }
@@ -89,17 +89,22 @@ export function SectionHeading({ eyebrow, title, italic, lead, align = "left", o
   const center = align === "center";
   return (
     <div className={cn("flex flex-col gap-4", center && "items-center text-center", action && "md:flex-row md:items-end md:justify-between md:gap-10", className)}>
-      <Reveal className={cn("max-w-3xl", center && "mx-auto")}>
+      {/* Line reveal (globals.css "Line reveals"): rules draw, each voice slides up. */}
+      <Reveal className={cn("reveal-lines max-w-3xl", center && "mx-auto")}>
         {eyebrow ? <Eyebrow onDark={onDark} center={center} className={center ? "mx-auto" : undefined}>{eyebrow}</Eyebrow> : null}
         <h2 className={cn("mt-5 text-balance", onDark ? "text-white" : "text-brand-blue-deep")}>
-          <span className="block font-display text-[clamp(1.8rem,3.8vw,3.1rem)] font-extrabold leading-[1.04] tracking-[-0.035em]">{title}</span>
+          <span className="line-mask line-heavy text-[clamp(1.8rem,3.8vw,3.1rem)]">
+            <span className="line-in block font-display font-extrabold leading-[1.04] tracking-[-0.035em]">{title}</span>
+          </span>
           {italic ? (
-            <span className={cn("mt-1 block font-serif text-[clamp(2rem,4.2vw,3.4rem)] font-normal italic leading-[1.05] tracking-[-0.015em]", onDark ? "text-brand-green-light" : "text-brand-green")}>
-              {italic}
+            <span className="line-mask line-italic text-[clamp(2rem,4.2vw,3.4rem)]">
+              <span className={cn("line-in mt-1 block font-serif font-normal italic leading-[1.05] tracking-[-0.015em]", onDark ? "text-brand-green-light" : "text-brand-green")}>
+                {italic}
+              </span>
             </span>
           ) : null}
         </h2>
-        {lead ? <p className={cn("mt-5 text-base leading-relaxed sm:text-lg", center && "mx-auto max-w-2xl", onDark ? "text-white/80" : "text-water-deep/75")}>{lead}</p> : null}
+        {lead ? <p className={cn("line-fade mt-5 text-base leading-relaxed sm:text-lg", center && "mx-auto max-w-2xl", onDark ? "text-white/80" : "text-water-deep/75")}>{lead}</p> : null}
       </Reveal>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
