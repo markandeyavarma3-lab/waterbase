@@ -10,6 +10,7 @@ import { LanguageProvider } from "@/components/site/languageprovider";
 import { SmoothScroll } from "@/components/site/smoothscroll";
 import { DropCursor } from "@/components/site/dropcursor";
 import { CardTilt } from "@/components/site/cardtilt";
+import { siteConfig } from "@/lib/site-config";
 
 export function SiteChrome({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const pathname = usePathname();
@@ -18,8 +19,8 @@ export function SiteChrome({ children, footer }: { children: ReactNode; footer: 
   }
   return (
     // Every page can switch language (headings and buttons are translated;
-    // longer text stays English for now).
-    <LanguageProvider>
+    // longer text stays English for now) once siteConfig.languagesOn is true.
+    <LanguageProvider enabled={siteConfig.languagesOn}>
     <CallbackDialogProvider>
       <a
         href="#main"

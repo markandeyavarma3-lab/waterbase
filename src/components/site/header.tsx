@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Wordmark } from "@/components/site/wordmark";
 import { StatusTab } from "@/components/site/status-tab";
-import { callNowTelLink } from "@/lib/site-config";
+import { callNowTelLink, siteConfig } from "@/lib/site-config";
 import { trackCallClick } from "@/lib/analytics";
 import { LanguageSwitch } from "@/components/site/languageswitch";
 import { useLanguage } from "@/components/site/languageprovider";
@@ -236,7 +236,7 @@ export function Header() {
             {/* Language switch on every page: in the bar on phones, tablets and
                 wide screens; on laptops the bar is full, so it sits just under
                 the bar instead (row below). */}
-            <LanguageSwitch className="lg:hidden xl:flex" />
+            {siteConfig.languagesOn ? <LanguageSwitch className="lg:hidden xl:flex" /> : null}
             <a
               href={callNowTelLink()}
               onClick={trackCallClick}
@@ -259,7 +259,7 @@ export function Header() {
         )}
       >
         {home ? <StatusTab /> : null}
-        <LanguageSwitch className="absolute right-6 top-2 hidden shadow-soft lg:flex xl:hidden" />
+        {siteConfig.languagesOn ? <LanguageSwitch className="absolute right-6 top-2 hidden shadow-soft lg:flex xl:hidden" /> : null}
       </div>
     </header>
     </>

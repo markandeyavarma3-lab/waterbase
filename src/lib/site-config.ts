@@ -16,6 +16,12 @@ export const siteConfig = {
      it must never claim MORE years than `since` supports. */
   heroBadge: "25+ Years of Trusted Experience",
 
+  /* Telugu and Hindi. Off until the owner has checked the drafts (the
+     checklist on the owner's Desktop, waterbaselanguagecheck.html): while off,
+     every page is English and the EN | తెలుగు | हिंदी switch is not shown.
+     Set to true to turn the switch on everywhere. */
+  languagesOn: false,
+
   /* MUST match the host Vercel actually serves. Vercel's primary domain is
      www — the bare apex 308-redirects to it. This used to say the apex, so every
      page's canonical, all 18 sitemap URLs, robots.txt's sitemap line and the
