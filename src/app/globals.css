@@ -601,37 +601,6 @@
   .story-shimmer { animation: none; }
 }
 
-/* ── Hanging call drop ── */
-@keyframes drop-swing {
-  0%, 100% { transform: rotate(4deg); }
-  50%      { transform: rotate(-4deg); }
-}
-@keyframes drop-ring {
-  0%       { transform: scale(1); opacity: 0.55; }
-  70%, 100% { transform: scale(1.9); opacity: 0; }
-}
-.call-drop {
-  transform-origin: top center;
-  animation: drop-swing 3.6s ease-in-out infinite;
-}
-.call-drop:hover, .call-drop:focus-within { animation-play-state: paused; }
-.call-drop-ring { animation: drop-ring 2.8s ease-out infinite; }
-/* White at the top of the drop to light sky at the bottom. The body is rotated
-   -45°, so the gradient angle is 225deg to read top→bottom on screen. */
-.call-drop-body {
-  background: linear-gradient(225deg, #FFFFFF 0%, #E8F4FB 35%, #93CEEE 100%);
-}
-.call-drop-label {
-  opacity: 0;
-  transform: translateX(8px);
-  transition: opacity 250ms ease, transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.call-drop:hover .call-drop-label,
-.call-drop:focus-within .call-drop-label { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .call-drop, .call-drop-ring { animation: none; }
-}
-
 .hdr-menu-item {
   animation: hdr-menu-in 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(50ms + var(--i, 0) * 50ms);
