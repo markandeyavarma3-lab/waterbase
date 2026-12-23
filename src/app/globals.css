@@ -311,40 +311,6 @@
   to { transform: scaleX(1); }
 }
 
-/* ── Water caustics — the signature hero motion ─────────────────
-   Light refracting through a moving water surface. Two layers of soft
-   elliptical light pools drift in opposition; where they overlap they
-   brighten, which is what produces the slow wandering caustic bands.
-   Deliberately transform-only (no filter or background animation) so it
-   composites on the GPU and costs nothing on scroll. */
-@keyframes caustic-a {
-  0%, 100% { transform: translate3d(-3%, -2%, 0) scale(1.14) rotate(0deg); }
-  50%      { transform: translate3d(4%, 3%, 0) scale(1.3) rotate(7deg); }
-}
-@keyframes caustic-b {
-  0%, 100% { transform: translate3d(3%, 2%, 0) scale(1.24) rotate(0deg); }
-  50%      { transform: translate3d(-5%, -3%, 0) scale(1.1) rotate(-9deg); }
-}
-/* A slow vertical sheen, like light banding across the surface */
-@keyframes caustic-sheen {
-  0%, 100% { opacity: 0.55; transform: translate3d(0, -2%, 0) scaleY(1); }
-  50%      { opacity: 0.85; transform: translate3d(0, 2%, 0) scaleY(1.12); }
-}
-
-/* ── Hero aurora — slow drifting gradient blobs ───────────────── */
-@keyframes aurora-1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%      { transform: translate(6%, 8%) scale(1.18); }
-}
-@keyframes aurora-2 {
-  0%, 100% { transform: translate(0, 0) scale(1.05); }
-  50%      { transform: translate(-7%, 5%) scale(1); }
-}
-@keyframes aurora-3 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%      { transform: translate(-5%, -7%) scale(1.12); }
-}
-
 /* ── Panel drift — the "Planning a project" CTA panel's gradient wash.
    This keyframe was referenced by name (panel-drift, 19s) but never
    actually defined, so that panel has never moved — it only looked calm
@@ -756,14 +722,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .motion-aurora,
   .motion-float,
   .motion-cue,
   .motion-wave,
   .motion-shimmer,
   .motion-ripple,
   .motion-flow,
-  .motion-caustic,
   .motion-panel,
   .motion-marquee,
   .surface-card::before,
