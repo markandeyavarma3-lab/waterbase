@@ -2,14 +2,13 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Phone, FileText, Package, Wrench, Sprout, ArrowRight, Clock } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { ThankYouReturn } from "@/components/sections/thank-you-return";
 import { siteConfig, whatsappLink, fullAddress } from "@/lib/site-config";
 import { Reveal } from "@/components/sections/reveal";
-import { WaterCaustics } from "@/components/site/water-caustics";
-import { WaveTop } from "@/components/site/wave-divider";
+import { StoryScene } from "@/components/sections/storyscene";
+import { SectionHeading } from "@/components/site/section";
 import { ContactActions } from "@/components/site/contact-actions";
 
 const nextSteps = [
@@ -51,6 +50,33 @@ const exploreCards = [
   },
 ];
 
+/**
+ * The confirmation, told in one breath: a drop falls on the soil, the ground
+ * ripples, a sprout grows and a tick appears (globals.css "Sprout confirm").
+ * CSS only; "reduce motion" shows the grown sprout and the tick at once.
+ */
+function SproutConfirm() {
+  return (
+    <div className="sprout-confirm relative size-32" role="img" aria-label="Request received">
+      <svg viewBox="0 0 120 120" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" className="sc-disc" />
+        <ellipse cx="60" cy="88" rx="30" ry="4.5" className="sc-soil" />
+        <ellipse cx="60" cy="88" rx="10" ry="2.2" className="sc-ring sc-ring-1" />
+        <ellipse cx="60" cy="88" rx="10" ry="2.2" className="sc-ring sc-ring-2" />
+        <path d="M60 87 C60 76 60 66 61 56" pathLength={1} className="sc-stem" />
+        <path d="M61 62 C52 62 45 57 43 48 C52 47 59 52 61 62 Z" className="sc-leaf sc-leaf-l" />
+        <path d="M61 57 C69 55 76 49 78 40 C69 40 62 46 61 57 Z" className="sc-leaf sc-leaf-r" />
+        <path d="M60 14 C60 14 53 23 53 28 a7 7 0 0 0 14 0 C67 23 60 14 60 14 Z" className="sc-drop" />
+      </svg>
+      <span className="sc-tick absolute -right-1 top-2 grid size-9 place-items-center rounded-full bg-brand-green text-white shadow-[0_8px_20px_-6px_rgba(46,148,102,0.6)]" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
 export function ThankYou() {
 
   const waLink = whatsappLink(
@@ -60,29 +86,12 @@ export function ThankYou() {
 
   return (
     <div className="theme-warm">
-      <section className="relative isolate overflow-hidden bg-sunrise text-water-deep bg-grain">
-        <div className="absolute inset-0 z-0">
-          <WaterCaustics />
-        </div>
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.025] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden="true" />
+      {/* The painted farmland at sunrise (StoryScene) behind the confirmation. */}
+      <section className="relative isolate min-h-[max(100svh,52rem)] overflow-hidden bg-cream text-water-deep">
+        <StoryScene />
 
-        <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 py-16 text-center sm:px-6 sm:py-24 md:pt-32">
-          <Reveal>
-            <div className="relative flex h-20 w-20 items-center justify-center">
-              <span className="motion-ripple absolute inset-0 rounded-full border-2 border-[#5BB8E8]/50" style={{ animation: "ripple-ping 1.8s ease-out infinite" }} aria-hidden="true" />
-              <span className="motion-ripple absolute inset-0 rounded-full border-2 border-[#5BB8E8]/40" style={{ animation: "ripple-ping 1.8s ease-out 0.6s infinite" }} aria-hidden="true" />
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-full sink-panel text-[#3FA3DA]">
-                <motion.svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-                  <motion.path
-                    d="M20 6 9 17l-5-5"
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
-                  />
-                </motion.svg>
-              </span>
-            </div>
-          </Reveal>
+        <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pb-52 pt-28 text-center sm:px-6 sm:pt-32 md:pt-36">
+          <SproutConfirm />
 
           <Reveal delay={80}>
             <p className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-water-deep/12 bg-white/70 px-4 py-1.5 text-sm font-medium text-water-deep/80 backdrop-blur">
@@ -135,15 +144,9 @@ export function ThankYou() {
         </div>
       </section>
 
-      <section className="wave-top tint-wash-sky relative isolate overflow-hidden py-14 sm:py-20 md:py-24">
-        <WaveTop />
+      <section className="relative isolate overflow-clip bg-white py-16 sm:py-24 md:py-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand-green">What happens next</p>
-            <h2 className="mt-2 font-display text-[clamp(1.625rem,4.4vw,2.25rem)] font-extrabold tracking-tight text-heading">
-              Here&apos;s how we&apos;ll handle it
-            </h2>
-          </Reveal>
+          <SectionHeading align="center" eyebrow="What happens next" title="Here’s how" italic="we’ll handle it." />
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {nextSteps.map((step, i) => {
               const Icon = step.icon;
@@ -168,15 +171,9 @@ export function ThankYou() {
         </div>
       </section>
 
-      <section className="wave-top tint-wash-field relative isolate overflow-hidden py-14 sm:py-20 md:py-24">
-        <WaveTop />
+      <section className="relative isolate overflow-clip bg-[#EEF5E6] py-16 sm:py-24 md:py-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand-green">While you wait</p>
-            <h2 className="mt-2 font-display text-[clamp(1.625rem,4.4vw,2.25rem)] font-extrabold tracking-tight text-heading">
-              Have a look around
-            </h2>
-          </Reveal>
+          <SectionHeading align="center" eyebrow="While you wait" title="Have a look" italic="around." />
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {exploreCards.map((card, i) => {
               const Icon = card.icon;

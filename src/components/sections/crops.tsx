@@ -6,6 +6,8 @@ import { CropsGrid, CropsHoneycomb } from "@/components/sections/crops-grid";
 import { listLogos } from "@/lib/logos";
 import { whatsappLink } from "@/lib/site-config";
 import { WaveTop } from "@/components/site/wave-divider";
+import { SectionHeading } from "@/components/site/section";
+import { Tr } from "@/components/site/tr";
 
 // Crops we have photos for — order matters (first 8 are featured on the homepage).
 const cropNames = [
@@ -21,12 +23,16 @@ const MORE = [
 
 const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
 
-export function Crops({ limit }: { limit?: number }) {
-  // Only show crops that actually have photos in /public/crops/<slug>/.
+/** Crops that actually have photos in /public/crops/<slug>/, in display order. */
+export function cropsWithPhotos(limit?: number) {
   const all = cropNames
     .map((name) => ({ name, images: listLogos(`crops/${slug(name)}`).map((l) => l.src) }))
     .filter((c) => c.images.length > 0);
-  const crops = limit ? all.slice(0, limit) : all;
+  return limit ? all.slice(0, limit) : all;
+}
+
+export function Crops({ limit }: { limit?: number }) {
+  const crops = cropsWithPhotos(limit);
 
   return (
     <section className="wave-top relative isolate overflow-hidden tint-wash-field">
@@ -35,9 +41,12 @@ export function Crops({ limit }: { limit?: number }) {
         <Reveal>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-wide text-brand-green">Crop solutions</p>
-              <h2 className="mt-2 font-display text-[clamp(1.625rem,4.4vw,2.25rem)] font-extrabold tracking-tight">Irrigation tailored to your crop</h2>
-              <p className="mt-3 text-muted-foreground">Every crop has different water needs. We design systems matched to what you grow — for higher yield and lower water use.</p>
+              <SectionHeading
+                eyebrow={<Tr k="crops.kicker" />}
+                title={<Tr k="crops.heavy" />}
+                italic={<Tr k="crops.italic" />}
+                lead={<Tr k="crops.lead" />}
+              />
             </div>
             {limit ? (
               <Button asChild variant="outline" className="shrink-0">

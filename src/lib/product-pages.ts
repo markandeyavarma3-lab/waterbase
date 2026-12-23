@@ -12,6 +12,8 @@ export type ProductPage = {
   metaDescription: string;
   badge: string;
   title: string;
+  /** Second, italic line of the headline (same words as the ad, split for the two-voice style). */
+  titleItalic?: string;
   description: string;
   trustPoints: string[];
   formTitle: string;
@@ -32,7 +34,8 @@ export const JAIN_PAGES: ProductPage[] = [
     metaTitle: "Jain Drip Irrigation Systems in Eluru — Turbo Drip Lines",
     metaDescription: "Jain Turbo Slim and Turbo Top drip lines, drippers, filters and fertigation, designed and installed for your crop. APMIP subsidy help. Authorised Jain dealer, Eluru.",
     badge: "Authorised Jain Dealer · Eluru, AP",
-    title: "Jain Drip Irrigation Systems, Designed for Your Crop",
+    title: "Jain Drip Irrigation Systems,",
+    titleItalic: "Designed for Your Crop",
     description: "Jain Turbo drip lines, drippers, filters and fertigation, planned for your crop spacing, water source and land slope, then installed by our own team. APMIP subsidy paperwork handled for eligible farmers.",
     trustPoints: [
       "Authorised Jain dealer: genuine drip lines with warranty",
@@ -78,7 +81,8 @@ export const JAIN_PAGES: ProductPage[] = [
     metaTitle: "Jain Sprinklers & Rain Guns in Eluru — Mini Sprinklers, Rainguns",
     metaDescription: "Jain impact sprinklers, mini sprinklers, rain guns, micro sprinklers and foggers for field crops, orchards and nurseries. Supplied and installed in Eluru.",
     badge: "Authorised Jain Dealer · Eluru, AP",
-    title: "Jain Sprinklers & Rain Guns for Fields, Orchards and Nurseries",
+    title: "Jain Sprinklers & Rain Guns",
+    titleItalic: "for Fields, Orchards and Nurseries",
     description: "Impact sprinklers, rain guns, micro sprinklers and foggers. We pick the nozzle, spacing and pump pressure for your field, then supply and install the full system.",
     trustPoints: [
       "Authorised Jain dealer: genuine sprinklers with warranty",
@@ -126,7 +130,8 @@ export const KSB_PAGES: ProductPage[] = [
     metaTitle: "KSB Agricultural Pumps in Eluru — Borewell, Openwell, Monobloc, Solar",
     metaDescription: "KSB borewell submersible, Monosub openwell, Ultra+ monobloc and solar pumps for farms. Sized to your borewell, installed and serviced. Authorised KSB dealer, Eluru.",
     badge: "Authorised KSB Dealer · Eluru, AP",
-    title: "KSB Pumps for Agricultural Use, Sized to Your Water Source",
+    title: "KSB Pumps for Agricultural Use,",
+    titleItalic: "Sized to Your Water Source",
     description: "Borewell, openwell, surface monobloc and solar pumps for farms of every size. We check your borewell depth, water level and power supply first, then recommend, supply and install the right KSB pump.",
     trustPoints: [
       "Authorised KSB dealer: genuine pumps with manufacturer warranty",
@@ -164,7 +169,8 @@ export const KSB_PAGES: ProductPage[] = [
     metaTitle: "KSB Domestic Pumps in Eluru — Tank Filling, Pressure Boosters",
     metaDescription: "KSB domestic pumps for homes, apartments and buildings: self-priming monobloc, pressure boosters, jet pumps, openwell and drainage pumps. Authorised KSB dealer, Eluru.",
     badge: "Authorised KSB Dealer · Eluru, AP",
-    title: "KSB Pumps for Domestic Use: Homes, Apartments and Buildings",
+    title: "KSB Pumps for Domestic Use:",
+    titleItalic: "Homes, Apartments and Buildings",
     description: "Tank-filling pumps, pressure boosters, jet pumps for shallow wells, and drainage pumps. Quiet, efficient KSB models chosen for your building and installed by our team.",
     trustPoints: [
       "Authorised KSB dealer: genuine pumps with manufacturer warranty",
@@ -205,7 +211,8 @@ export const PIPE_PAGES: ProductPage[] = [
     metaTitle: "Jain HDPE Pipes & Coils in Eluru — PE 63, PE 80, PE 100",
     metaDescription: "Jain HDPE pipes and coils to IS 4984 in PE 63, PE 80 and PE 100, rated 2.5 to 25 kgf/cm². For drip mains, submersible pump delivery and lift irrigation. Eluru.",
     badge: "Authorised Jain Pipe Dealer · Eluru, AP",
-    title: "Jain HDPE Pipes & Coils: Mains, Pump Delivery, Drip Lines",
+    title: "Jain HDPE Pipes & Coils:",
+    titleItalic: "Mains, Pump Delivery, Drip Lines",
     description: "Flexible, leak-proof HDPE in straight lengths and long coils, for drip and sprinkler mains, submersible pump delivery and lift irrigation. Retail and bulk.",
     trustPoints: [
       "Authorised Jain dealer: genuine IS-marked HDPE",
@@ -248,7 +255,8 @@ export const PIPE_PAGES: ProductPage[] = [
     metaTitle: "Jain PVC Pipes in Eluru — IS 4985 Pressure Pipes 20–630 mm",
     metaDescription: "Jain uPVC pressure pipes to IS 4985, 20 to 630 mm, 2.5 to 16 kg/cm², in solvent-cement and Quick-Fix rubber-ring joints, plus PVC fittings. Eluru dealer.",
     badge: "Authorised Jain Pipe Dealer · Eluru, AP",
-    title: "Jain PVC Pipes & Fittings for Irrigation and Water Supply",
+    title: "Jain PVC Pipes & Fittings",
+    titleItalic: "for Irrigation and Water Supply",
     description: "IS 4985 uPVC pressure pipes from 20 mm to 630 mm, in every pressure class, with solvent-cement or Quick-Fix rubber-ring joints and a full range of PVC fittings.",
     trustPoints: [
       "Authorised Jain dealer: genuine IS-marked PVC",
@@ -290,7 +298,8 @@ export const PIPE_PAGES: ProductPage[] = [
     metaTitle: "Jain Borewell Casing & Screen Pipes in Eluru — IS 12818",
     metaDescription: "Jain uPVC well casing and slotted screen pipes to IS 12818, ¾\" to 24\", with casing caps, reducers and centralisers. For borewells and tube wells. Eluru dealer.",
     badge: "Authorised Jain Pipe Dealer · Eluru, AP",
-    title: "Jain Borewell Casing & Screen Pipes",
+    title: "Jain Borewell",
+    titleItalic: "Casing & Screen Pipes",
     description: "uPVC casing and slotted screen pipes to IS 12818 that protect your borewell from collapse and corrosion, with all casing fittings. Sizes from ¾ inch to 24 inch.",
     trustPoints: [
       "Authorised Jain dealer: genuine IS 12818 casing",
@@ -333,7 +342,8 @@ export const PIPE_PAGES: ProductPage[] = [
     metaTitle: "Jain Sure-Loc Plus Column Pipes in Eluru — 1.25\" to 8\"",
     metaDescription: "Jain Sure-Loc Plus uPVC column pipes for submersible borewell pumps, 1.25\" to 8\", with lock joints, pump connectors and fittings. Authorised dealer, Eluru.",
     badge: "Authorised Jain Pipe Dealer · Eluru, AP",
-    title: "Jain Sure-Loc Plus Column Pipes for Submersible Pumps",
+    title: "Jain Sure-Loc Plus Column Pipes",
+    titleItalic: "for Submersible Pumps",
     description: "uPVC column pipes with locking joints at both ends, made for lowering and lifting borewell submersible pumps. No tools, solvent or threading needed. Sizes from 1.25 to 8 inch.",
     trustPoints: [
       "Authorised Jain dealer: genuine Sure-Loc Plus column pipes",

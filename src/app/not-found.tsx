@@ -5,6 +5,7 @@ import { ContactActions } from "@/components/site/contact-actions";
 
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site-config";
+import { StoryScene } from "@/components/sections/storyscene";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className="relative isolate overflow-hidden bg-sunrise text-water-deep">
-      <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-4 py-16 sm:px-6 sm:py-24 text-center">
+    <section className="relative isolate min-h-[max(100svh,46rem)] overflow-hidden bg-cream text-water-deep">
+      <StoryScene />
+      <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 pb-52 pt-32 text-center sm:px-6 md:pt-40">
         <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-water-deep/70">
           <Sprout className="h-4 w-4" />
           {siteConfig.name}

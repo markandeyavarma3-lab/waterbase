@@ -1,7 +1,5 @@
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
-import { AuroraGlow } from "@/components/site/aurora-glow";
-import { WaveTop } from "@/components/site/wave-divider";
 import { Reveal } from "@/components/sections/reveal";
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
@@ -52,68 +50,61 @@ const toneClass: Record<Tone, string> = {
   "brand-deep": "tint-wash-darker tone-field",
 };
 
-/** Which ambient AuroraGlow blobs belong to each tone, so every section gets
- *  matching movement automatically instead of pages remembering to add it. */
-const glowVariant: Record<Tone, "sky" | "field" | "soil" | "sun" | "plain" | "dark-teal" | "dark-converge"> = {
-  default: "plain",
-  sky: "sky",
-  field: "field",
-  soil: "soil",
-  sun: "sun",
-  muted: "sky",
-  brand: "field",
-  "brand-dark": "dark-teal",
-  "brand-deep": "dark-converge",
-};
 
 export function Section({ tone = "default", id, className, children }: { tone?: Tone; id?: string; className?: string; children: ReactNode }) {
   return (
-    // `isolate` makes this element form a stacking context, so decorative layers
-    // placed at -z-10 (AuroraGlow and friends) paint ABOVE this section's own
-    // tone background rather than behind it. Without it they were drawn under
-    // the fill and were invisible everywhere on the site. `overflow-hidden` is
-    // baked in here (not left to callers) because every section now carries
-    // its own ambient glow blobs, which bleed past the edge by design.
-    <section id={id} className={cn("wave-top relative isolate overflow-clip py-16 sm:py-24 md:py-32", toneClass[tone], className)}>
-      <AuroraGlow variant={glowVariant[tone]} />
-      <WaveTop />
+    // Story look: flat cream, white or crop green grounds (colours in
+    // globals.css, "Story look on every page"), no waves or glow blobs, so
+    // inner pages read like the homepage. `isolate` keeps any decorative layer
+    // a child places at -z-10 above this section's own fill.
+    <section id={id} className={cn("relative isolate overflow-clip py-16 sm:py-24 md:py-28", toneClass[tone], className)}>
       {children}
     </section>
   );
 }
 
-export function Eyebrow({ children, onDark = false, className }: { children: ReactNode; onDark?: boolean; className?: string }) {
+export function Eyebrow({ children, onDark = false, center = false, className }: { children: ReactNode; onDark?: boolean; center?: boolean; className?: string }) {
   return (
-    // `flex w-fit`, NOT inline-flex. When a centered SectionHeading applies
-    // .heading-accent (display:inline-block) to the h2, an inline-level eyebrow
-    // shares a line with the heading and the two overlap. Block-level here,
-    // w-fit so it still hugs its text.
+    // Story kicker: small capitals between short rules (one rule when the
+    // heading is left aligned). `kicker` drops the letter spacing for Telugu
+    // and Hindi, which spacing breaks apart. Block-level `flex w-fit` so it
+    // never shares a line with the heading.
     <p className={cn(
-      "flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] md:text-sm",
-      onDark ? "text-brand-green-light" : "text-brand-green",
+      "kicker flex w-fit items-center gap-3 text-[0.7rem] font-bold uppercase tracking-[0.2em] sm:text-xs",
+      onDark ? "text-brand-green-light" : "text-brand-green-dark",
       className
     )}>
-      <span className={cn("h-px w-6", onDark ? "bg-brand-green-light/60" : "bg-brand-green/40")} aria-hidden="true" />
+      <span className="kicker-rule kicker-rule-l h-px w-10 bg-current opacity-50" aria-hidden="true" />
       {children}
+      {center ? <span className="kicker-rule kicker-rule-r h-px w-10 bg-current opacity-50" aria-hidden="true" /> : null}
     </p>
   );
 }
 
-export function SectionHeading({ eyebrow, title, lead, align = "left", onDark = false, action, className }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; align?: "left" | "center"; onDark?: boolean; action?: ReactNode; className?: string }) {
+/**
+ * Two-voice section heading, as on the homepage: heavy words (`title`), then an
+ * optional flowing italic line (`italic`) in green.
+ */
+export function SectionHeading({ eyebrow, title, italic, lead, align = "left", onDark = false, action, className }: { eyebrow?: ReactNode; title: ReactNode; italic?: ReactNode; lead?: ReactNode; align?: "left" | "center"; onDark?: boolean; action?: ReactNode; className?: string }) {
+  const center = align === "center";
   return (
-    <div className={cn("flex flex-col gap-4", align === "center" && "items-center text-center", action && "md:flex-row md:items-end md:justify-between md:gap-10", className)}>
-      <Reveal className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        {/* mx-auto (not justify-center) now that Eyebrow is `w-fit`: it hugs its
-            text, so it has to be centred by margin rather than by justification. */}
-        {eyebrow ? <Eyebrow onDark={onDark} className={align === "center" ? "mx-auto" : undefined}>{eyebrow}</Eyebrow> : null}
-        {/* Fluid size: scales continuously between phone and desktop instead of
-            snapping at the md breakpoint, which is what made tablet widths look off. */}
-        <h2 className={cn(
-          "mt-4 font-display text-[clamp(1.875rem,4.8vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-balance",
-          onDark ? "text-white" : "text-heading",
-          align === "center" && "heading-accent heading-accent-center"
-        )}>{title}</h2>
-        {lead ? <p className={cn("mt-5 text-lg leading-relaxed md:text-xl md:leading-relaxed", onDark ? "text-white/80" : "text-muted-foreground")}>{lead}</p> : null}
+    <div className={cn("flex flex-col gap-4", center && "items-center text-center", action && "md:flex-row md:items-end md:justify-between md:gap-10", className)}>
+      {/* Line reveal (globals.css "Line reveals"): rules draw, each voice slides up. */}
+      <Reveal className={cn("reveal-lines max-w-3xl", center && "mx-auto")}>
+        {eyebrow ? <Eyebrow onDark={onDark} center={center} className={center ? "mx-auto" : undefined}>{eyebrow}</Eyebrow> : null}
+        <h2 className={cn("mt-5 text-balance", onDark ? "text-white" : "text-brand-blue-deep")}>
+          <span className="line-mask line-heavy text-[clamp(1.8rem,3.8vw,3.1rem)]">
+            <span className="line-in block font-display font-extrabold leading-[1.04] tracking-[-0.035em]">{title}</span>
+          </span>
+          {italic ? (
+            <span className="line-mask line-italic text-[clamp(2rem,4.2vw,3.4rem)]">
+              <span className={cn("line-in mt-1 block font-serif font-normal italic leading-[1.05] tracking-[-0.015em]", onDark ? "text-brand-green-light" : "text-brand-green")}>
+                {italic}
+              </span>
+            </span>
+          ) : null}
+        </h2>
+        {lead ? <p className={cn("line-fade mt-5 text-base leading-relaxed sm:text-lg", center && "mx-auto max-w-2xl", onDark ? "text-white/80" : "text-water-deep/85")}>{lead}</p> : null}
       </Reveal>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

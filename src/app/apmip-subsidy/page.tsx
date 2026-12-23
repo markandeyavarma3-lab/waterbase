@@ -36,8 +36,10 @@ export default function ApmipSubsidyPage() {
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKey="ad.apmip"
       badge="APMIP Certified Vendor · West Godavari, AP"
-      title="90% Government Subsidy on Drip Irrigation — Apply Now"
+      title="90% Government Subsidy on Drip Irrigation"
+      titleItalic="Apply Now"
       description="Under the APMIP scheme, eligible farmers in Andhra Pradesh pay only 10% of the drip or sprinkler system cost. We're a certified vendor and handle everything — from application to installation."
       trustPoints={TRUST_POINTS}
       products={STEPS}

@@ -1,11 +1,11 @@
 import { PageHero } from "@/components/site/page-hero";
-import { Stats } from "@/components/sections/stats";
-import { WhyWaterbase } from "@/components/sections/why-waterbase";
+import { StorySunrise } from "@/components/sections/storysunrise";
+import { StoryWhy } from "@/components/sections/storywhy";
 import { Credentials } from "@/components/sections/credentials";
-import { Brands } from "@/components/sections/brands";
+import { StoryTrust } from "@/components/sections/storytrust";
 import { AwardsList } from "@/components/sections/awards-list";
 import { ServiceAreas } from "@/components/sections/service-areas";
-import { GoogleReviews } from "@/components/sections/google-reviews";
+import { StoryVisit } from "@/components/sections/storyvisit";
 import { ContactCTA } from "@/components/sections/contact-cta";
 import { pageMeta } from "@/lib/seo";
 
@@ -18,14 +18,20 @@ export const metadata = pageMeta({
 export default function AboutPage() {
   return (
     <div className="theme-warm">
-      <PageHero eyebrow="About us" title="Irrigation partners since 2000" description="Survey, design, supply and installation for commercial landscapes, estates and large farms — from one accountable team in Eluru." />
-      <Stats />
-      <WhyWaterbase />
+      <PageHero
+        tKey="page.about"
+        eyebrow="About us"
+        title="Irrigation partners"
+        italic="since 2000."
+        description="Survey, design, supply and installation for commercial landscapes, estates and large farms — from one accountable team in Eluru."
+      />
+      <StorySunrise />
+      <StoryWhy />
       <Credentials />
-      <Brands />
+      <StoryTrust />
       <AwardsList />
       <ServiceAreas />
-      <GoogleReviews />
+      <StoryVisit />
       <ContactCTA />
     </div>
   );

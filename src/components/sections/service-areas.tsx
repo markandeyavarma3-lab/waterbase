@@ -1,6 +1,8 @@
 import { Check } from "lucide-react";
 import { Reveal } from "@/components/sections/reveal";
 import { cn } from "@/lib/utils";
+import { SectionHeading } from "@/components/site/section";
+import { Tx } from "@/components/site/tr";
 
 const SERVICES = ["Product Supply", "Design & Installation", "APMIP Assistance"] as const;
 
@@ -15,10 +17,11 @@ const regions: { name: string; coverage: boolean[]; note?: string }[] = [
 export function ServiceAreas() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-      <Reveal className="max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-green">Service areas</p>
-        <h2 className="mt-2 font-display text-[clamp(1.625rem,4.4vw,2.25rem)] font-extrabold tracking-tight">Where we work</h2>
-      </Reveal>
+      <SectionHeading
+        eyebrow={<Tx k="areas.eyebrow">Service areas</Tx>}
+        title={<Tx k="areas.title">Where</Tx>}
+        italic={<Tx k="areas.italic">we work.</Tx>}
+      />
 
       {/* The table can't collapse below ~560px and stay readable, so it scrolls
           horizontally inside its own container — the page itself never does. */}

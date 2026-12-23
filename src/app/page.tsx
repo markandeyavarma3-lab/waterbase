@@ -1,13 +1,16 @@
-import { Hero } from "@/components/sections/hero";
-import { EndToEnd } from "@/components/sections/end-to-end";
-import { Crops } from "@/components/sections/crops";
-import { Clients } from "@/components/sections/clients";
-import { Supply } from "@/components/sections/supply";
-import { BrandsMarquee } from "@/components/sections/brands-marquee";
-import { WhyWaterbase } from "@/components/sections/why-waterbase";
-import { Apmip } from "@/components/sections/apmip";
-import { Testimonials } from "@/components/sections/testimonials";
-import { ContactCTA } from "@/components/sections/contact-cta";
+import { StoryHero } from "@/components/sections/storyhero";
+import { StoryBand } from "@/components/sections/storyband";
+import { StoryStatement } from "@/components/sections/storystatement";
+import { StoryDrip } from "@/components/sections/storydrip";
+import { StorySunrise } from "@/components/sections/storysunrise";
+import { StoryWork } from "@/components/sections/storywork";
+import { StoryProducts } from "@/components/sections/storyproducts";
+import { StoryTrust } from "@/components/sections/storytrust";
+import { StoryCrops } from "@/components/sections/storycrops";
+import { StoryApmip } from "@/components/sections/storyapmip";
+import { StoryWhy } from "@/components/sections/storywhy";
+import { StoryVisit } from "@/components/sections/storyvisit";
+import { StoryContact } from "@/components/sections/storycontact";
 import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -17,33 +20,33 @@ export const metadata: Metadata = pageMeta({
   path: "/",
 });
 
+/**
+ * The story homepage. Grounds alternate so the page has rhythm: cream, night,
+ * cream, night, white, field green, deep green, cream, white, and it ends on a
+ * sunrise. Glide scrolling and the drop cursor run here only (mouse devices).
+ */
 export default function Home() {
   return (
     <div className="theme-warm">
-      {/* Intro */}
-      <Hero />
 
-      {/* Part 1 — Commercial & large-scale irrigation */}
-      <EndToEnd />
-      <Crops limit={14} />
-      <Clients />
+      {/* Story intro: fields at sunrise, what we do, our promise, the drip line, the numbers */}
+      <StoryHero />
+      <StoryBand />
+      <StoryStatement />
+      <StoryDrip />
+      <StorySunrise />
 
-      {/* Part 2 — Products we supply */}
-      <Supply />
-      <BrandsMarquee twoRows />
+      {/* The work and the range */}
+      <StoryWork />
+      <StoryProducts />
+      <StoryTrust />
+      <StoryCrops />
 
-      {/* Part 3 — Why choose us */}
-      <WhyWaterbase />
-
-      {/* Part 4 — APMIP subsidy */}
-      <Apmip />
-
-      {/* Social proof */}
-      <Testimonials />
-
-
-      {/* Contact */}
-      <ContactCTA />
+      {/* Subsidy, why us, where we are, and the way to reach us */}
+      <StoryApmip />
+      <StoryWhy />
+      <StoryVisit />
+      <StoryContact />
     </div>
   );
 }

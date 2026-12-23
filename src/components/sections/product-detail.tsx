@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Container, Section, SectionHeading } from "@/components/site/section";
 import { Reveal } from "@/components/sections/reveal";
+import { Tx } from "@/components/site/tr";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { whatsappLink } from "@/lib/site-config";
 
@@ -32,7 +33,7 @@ export function AskPriceCard({ v, context }: { v: Variant; context: string }) {
         className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-brand-green/30 bg-white px-4 py-2 text-sm font-semibold text-brand-green-dark transition-colors hover:bg-brand-green hover:text-white"
       >
         <WhatsAppIcon className="h-4 w-4" />
-        Ask price on WhatsApp
+        <Tx k="btn.askPrice">Ask price on WhatsApp</Tx>
       </a>
     </div>
   );
@@ -78,8 +79,10 @@ export function ProductDetail({ d }: { d: ProductDetailData }) {
               </Reveal>
             </div>
             <Reveal>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-lift lg:mt-24">
-                <Image src={d.image} alt={d.imageAlt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+              <div className="photo-wipe relative aspect-[4/3] overflow-hidden rounded-3xl bg-brand-green-soft/40 shadow-lift lg:mt-24">
+                <div className="photo-open absolute inset-0">
+                  <Image src={d.image} alt={d.imageAlt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+                </div>
               </div>
             </Reveal>
           </div>

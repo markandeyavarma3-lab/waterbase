@@ -17,11 +17,25 @@ export function productPageMetadata(page: ProductPage, path: string): Metadata {
 }
 
 export function ProductSubPage({ page }: { page: ProductPage }) {
+  // Telugu and Hindi: this page's banner words, plus words all eight share.
+  const k = `pp.${page.slug.replace(/-/g, "")}`;
+  const tKeys = {
+    badge: `${k}.badge`,
+    title: `${k}.title`,
+    titleItalic: `${k}.titleItalic`,
+    formTitle: `${k}.formTitle`,
+    formDesc: "pp.formDesc",
+    whyEyebrow: "pp.whyEyebrow",
+    whyTitle: "pp.whyTitle",
+    cta: "pp.cta",
+  };
   return (
     <div className="theme-warm">
       <LandingPageTemplate
+        tKeys={tKeys}
         badge={page.badge}
         title={page.title}
+        titleItalic={page.titleItalic}
         description={page.description}
         trustPoints={page.trustPoints}
         products={[]}
