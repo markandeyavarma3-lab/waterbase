@@ -22,7 +22,7 @@ export function StoryWhy() {
                   <span className="w-12 shrink-0 font-serif text-4xl italic leading-none text-brand-green sm:text-5xl">{i + 1}</span>
                   <div className="min-w-0">
                     <h3 className="font-display text-lg font-bold tracking-[-0.01em] text-brand-blue-deep sm:text-xl">{r.title}</h3>
-                    <p className="mt-1.5 text-[0.95rem] leading-relaxed text-water-deep/75">{r.desc}</p>
+                    <p className="mt-1.5 text-[0.95rem] leading-relaxed text-water-deep/90">{r.desc}</p>
                   </div>
                 </li>
               ))}

@@ -151,7 +151,7 @@ export function LeadForm({ defaultRequirement }: { defaultRequirement?: Requirem
                     className={cn(
                       "tap-target-y inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-left text-sm font-medium transition-colors",
                       selected
-                        ? "border-brand-green bg-brand-green text-white"
+                        ? "border-brand-green-dark bg-brand-green-dark text-white"
                         : "border-brand-blue-light/60 bg-white text-water-deep hover:border-brand-green/50 hover:bg-brand-green-soft"
                     )}
                   >

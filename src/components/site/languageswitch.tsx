@@ -37,7 +37,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
             style={{ fontFamily: "system-ui, sans-serif" }}
             className={cn(
               "min-h-8 rounded-full px-2 text-[0.72rem] font-semibold leading-none transition-colors sm:px-2.5 sm:text-xs",
-              on ? "bg-brand-green-dark text-white shadow-sm" : "text-water-deep/75 hover:text-water-deep"
+              on ? "bg-brand-green-dark text-white shadow-sm" : "text-water-deep/85 hover:text-water-deep"
             )}
           >
             {l.label}

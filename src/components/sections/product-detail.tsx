@@ -79,8 +79,10 @@ export function ProductDetail({ d }: { d: ProductDetailData }) {
               </Reveal>
             </div>
             <Reveal>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-lift lg:mt-24">
-                <Image src={d.image} alt={d.imageAlt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+              <div className="photo-wipe relative aspect-[4/3] overflow-hidden rounded-3xl bg-brand-green-soft/40 shadow-lift lg:mt-24">
+                <div className="photo-open absolute inset-0">
+                  <Image src={d.image} alt={d.imageAlt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+                </div>
               </div>
             </Reveal>
           </div>

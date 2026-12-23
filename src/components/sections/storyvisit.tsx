@@ -27,7 +27,7 @@ export function StoryVisit() {
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h3 className="mt-5 font-display text-xl font-extrabold tracking-[-0.02em] text-brand-blue-deep">{l.name}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-water-deep/75">{l.blurb}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-water-deep/90">{l.blurb}</p>
               </div>
             );
           })}

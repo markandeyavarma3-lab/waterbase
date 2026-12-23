@@ -251,7 +251,7 @@ export function Process() {
                   </span>
                 </span>
                 <h3 className="mt-2.5 font-display text-[0.8rem] font-bold leading-tight text-heading sm:mt-3 sm:text-base">{s.title}</h3>
-                <p className={cn("mt-1 text-muted-foreground", wide ? "text-[0.7rem] leading-snug sm:text-sm" : "hidden text-sm leading-snug sm:block")}>{s.desc}</p>
+                <p className={cn("mt-1 text-water-deep/80", wide ? "text-[0.7rem] leading-snug sm:text-sm" : "hidden text-sm leading-snug sm:block")}>{s.desc}</p>
               </div>
             </li>
           );

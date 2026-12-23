@@ -81,8 +81,10 @@ function UseSection({
         <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
           <SectionHeading eyebrow={eyebrow} title={title} lead={lead} />
           <Reveal>
-            <div className="relative aspect-[16/10] overflow-hidden rounded-3xl shadow-lift">
-              <Image src={image} alt={imageAlt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+            <div className="photo-wipe relative aspect-[16/10] overflow-hidden rounded-3xl bg-brand-green-soft/40 shadow-lift">
+              <div className="photo-open absolute inset-0">
+                <Image src={image} alt={imageAlt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
+              </div>
             </div>
           </Reveal>
         </div>

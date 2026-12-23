@@ -49,7 +49,7 @@ export function Footer() {
               href={whatsappLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#1FAF5A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#178F49]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#15803D] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#116A32]"
             >
               <WhatsAppIcon className="h-4 w-4" />
               WhatsApp
@@ -60,7 +60,7 @@ export function Footer() {
         {/* ── Links and visit details ── */}
         <div className="grid gap-10 py-12 sm:grid-cols-2 md:gap-12 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
           <nav aria-label="Footer">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45"><Tx k="foot.explore">Explore</Tx></p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60"><Tx k="foot.explore">Explore</Tx></p>
             <ul className="mt-4 space-y-2 text-sm">
               {NAV_LINKS.map((l) => (
                 <li key={l.href}>
@@ -73,7 +73,7 @@ export function Footer() {
           </nav>
           {/* The solution pages: the footer is what links them internally. */}
           <nav aria-label="Solutions">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45"><Tx k="foot.solutions">Solutions</Tx></p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60"><Tx k="foot.solutions">Solutions</Tx></p>
             <ul className="mt-4 space-y-2 text-sm">
               {SOLUTION_LINKS.map((l) => (
                 <li key={l.href}>
@@ -85,7 +85,7 @@ export function Footer() {
             </ul>
           </nav>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45"><Tx k="foot.callchat">Call & chat</Tx></p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60"><Tx k="foot.callchat">Call & chat</Tx></p>
             <p className="mt-4 space-y-1.5 text-sm font-medium text-white/85">
               <a href={callNowTelLink()} className="block hover:text-white">
                 <Tx k="foot.call">Call</Tx> {formatPhone(siteConfig.callNowNumber)}
@@ -102,7 +102,7 @@ export function Footer() {
             </p>
           </div>
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/45">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/60">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" /> <Tx k="foot.hours">Shop hours</Tx>
             </p>
             <ul className="mt-4 space-y-1 text-sm">
@@ -133,7 +133,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-white/45 sm:flex-row sm:px-6 md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-white/60 sm:flex-row sm:px-6 md:px-8">
           <p>
             © {new Date().getFullYear()} {siteConfig.legalName}. {siteConfig.businessType}
           </p>

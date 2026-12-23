@@ -30,7 +30,7 @@ export function StoryTrust() {
 
       {clients.length > 0 ? (
         <div className="mt-14">
-          <p className="kicker text-center text-xs font-bold uppercase tracking-[0.18em] text-water-deep/55">
+          <p className="kicker text-center text-xs font-bold uppercase tracking-[0.18em] text-water-deep/80">
             <Tr k="trust.clients" />
           </p>
           <div className="relative mt-6 overflow-hidden">
@@ -42,7 +42,7 @@ export function StoryTrust() {
 
       {brands.length > 0 ? (
         <div className="mt-14">
-          <p className="kicker text-center text-xs font-bold uppercase tracking-[0.18em] text-water-deep/55">
+          <p className="kicker text-center text-xs font-bold uppercase tracking-[0.18em] text-water-deep/80">
             <Tr k="trust.brands" />
           </p>
           <div className="relative mt-6 overflow-hidden">

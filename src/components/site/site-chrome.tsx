@@ -9,6 +9,7 @@ import { CallbackDialogProvider } from "@/components/site/callback-dialog";
 import { LanguageProvider } from "@/components/site/languageprovider";
 import { SmoothScroll } from "@/components/site/smoothscroll";
 import { DropCursor } from "@/components/site/dropcursor";
+import { CardTilt } from "@/components/site/cardtilt";
 
 export function SiteChrome({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const pathname = usePathname();
@@ -30,6 +31,7 @@ export function SiteChrome({ children, footer }: { children: ReactNode; footer: 
           cursor (both skip phones, light devices and "reduce motion"). */}
       <SmoothScroll />
       <DropCursor />
+      <CardTilt />
       <Header />
       <main id="main">{children}</main>
       {footer}

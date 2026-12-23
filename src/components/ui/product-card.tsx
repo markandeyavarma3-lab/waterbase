@@ -31,7 +31,8 @@ export function ProductCard({ title, description, iconSmall, images }: ProductCa
           "image pending" plate on a product card reads as an unfinished site;
           the card's icon, title and description stand on their own. */}
       {images.length > 0 ? (
-        <div className="relative h-48 w-full shrink-0 overflow-hidden bg-graphite-50">
+        <div className="photo-wipe relative h-48 w-full shrink-0 overflow-hidden bg-graphite-50">
+          <div className="photo-open absolute inset-0">
           <AnimatePresence mode="popLayout">
             <motion.div
               key={currentIndex}
@@ -50,6 +51,7 @@ export function ProductCard({ title, description, iconSmall, images }: ProductCa
               />
             </motion.div>
           </AnimatePresence>
+          </div>
           {/* Overlay gradient so text is readable if we want to overlay, or just for a nice shadow */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
         </div>

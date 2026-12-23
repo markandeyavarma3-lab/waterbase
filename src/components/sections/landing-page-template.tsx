@@ -131,7 +131,7 @@ export function LandingPageTemplate({
 
             <div className="hero-in rounded-[1.75rem] bg-cream/95 p-5 text-foreground shadow-[0_30px_80px_-30px_rgba(10,27,39,0.45)] ring-1 ring-white/70 backdrop-blur sm:p-7" style={{ animationDelay: "200ms" }}>
               <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-brand-blue-deep">{tx("formTitle", formTitle)}</h2>
-              <p className="mt-1 text-sm text-water-deep/70">{tx("formDesc", formDesc)}</p>
+              <p className="mt-1 text-sm text-water-deep/90">{tx("formDesc", formDesc)}</p>
               <div className="mt-5">
                 <LeadForm defaultRequirement={formRequirement} />
               </div>

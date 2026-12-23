@@ -104,7 +104,7 @@ export function SectionHeading({ eyebrow, title, italic, lead, align = "left", o
             </span>
           ) : null}
         </h2>
-        {lead ? <p className={cn("line-fade mt-5 text-base leading-relaxed sm:text-lg", center && "mx-auto max-w-2xl", onDark ? "text-white/80" : "text-water-deep/75")}>{lead}</p> : null}
+        {lead ? <p className={cn("line-fade mt-5 text-base leading-relaxed sm:text-lg", center && "mx-auto max-w-2xl", onDark ? "text-white/80" : "text-water-deep/85")}>{lead}</p> : null}
       </Reveal>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

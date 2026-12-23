@@ -75,7 +75,7 @@ export function StoryContact({
               href={whatsappLink(whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#1FAF5A] px-7 py-4 text-base font-semibold text-white transition-colors hover:bg-[#178F49]"
+              className="inline-flex items-center gap-2.5 rounded-full bg-[#15803D] px-7 py-4 text-base font-semibold text-white transition-colors hover:bg-[#116A32]"
             >
               <WhatsAppIcon className="h-5 w-5" />
               {t("contact.whatsapp")}

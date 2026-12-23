@@ -72,8 +72,8 @@ export function Projects() {
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
                 <InteractiveCard glow={false} className="flex h-full flex-col">
-                  <div className="relative overflow-hidden">
-                    <div className="transition-transform duration-500 ease-out-expo group-hover:scale-105">
+                  <div className="photo-wipe relative overflow-hidden">
+                    <div className="photo-open transition-transform duration-500 ease-out-expo group-hover:scale-105">
                       <MediaSlot src={p.img} alt={p.title} ratio="video" sizes="(min-width: 1200px) 33vw, (min-width: 640px) 50vw, 100vw" className="rounded-none border-0" />
                     </div>
                     <span className="absolute bottom-3 left-3 rounded-full bg-brand-green-deep/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{p.category}</span>
