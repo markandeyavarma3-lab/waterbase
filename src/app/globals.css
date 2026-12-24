@@ -355,13 +355,14 @@
 .status-tab { animation: status-tab-in 500ms 400ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) { .status-tab { animation: none; } }
 
-/* ── WhatsApp label ── */
-@keyframes wa-label-in {
-  from { opacity: 0; transform: translateX(10px); }
+/* ── WhatsApp words: the band curving over the logo turns up into place ── */
+@keyframes wa-arc-in {
+  from { opacity: 0; transform: rotate(-35deg) scale(0.86); }
   to   { opacity: 1; transform: none; }
 }
-.wa-float-label { animation: wa-label-in 500ms 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
-@media (prefers-reduced-motion: reduce) { .wa-float-label { animation: none; } }
+.wa-arc { transform-origin: 50% 50%; animation: wa-arc-in 700ms 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.wa-arc-band { filter: drop-shadow(0 4px 8px rgba(10, 27, 39, 0.16)); }
+@media (prefers-reduced-motion: reduce) { .wa-arc { animation: none; } }
 
 /* ── WhatsApp quick-reply menu ── */
 @keyframes wa-menu-in {
@@ -1224,11 +1225,12 @@
 
   /* Small floating WhatsApp logo — gentle bob + soft pulse ring. */
   .wa-float {
-    right: max(1.25rem, env(safe-area-inset-right, 0px));
+    /* 2rem, not 1.25rem: the curved words reach 22px past the round button. */
+    right: max(2rem, env(safe-area-inset-right, 0px));
     bottom: max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 5.5rem));
     animation: wa-float-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .wa-float-btn {
+  .wa-float-core {
     animation: wa-float-breathe 3.2s ease-in-out infinite;
   }
   /* No phone (< md) position: the float is hidden there; the sticky bar has WhatsApp. */
@@ -1250,7 +1252,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .wa-float,
-    .wa-float-btn,
+    .wa-float-core,
     .wa-float-ring { animation: none !important; }
   }
 
