@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useLanguage } from "@/components/site/languageprovider";
-import { prefersLiteMotion } from "@/lib/motionlite";
 import type { MessageKey } from "@/lib/i18n";
 
 const WORDS: MessageKey[] = [
@@ -24,79 +22,15 @@ function Drop() {
 }
 
 /**
- * A slow band of what we do, under the hero, alternating heavy sans and italic
+ * A calm band of what we do, under the hero, alternating heavy sans and italic
  * serif like the headline. Two copies of the list slide left by one copy's
- * width, so the loop never shows a seam; the second copy is hidden from screen
- * readers so the list is read once.
- *
- * Scrolling pushes it: the faster you scroll, the faster the words run and the
- * more they lean, easing back when you stop (as on the reference page). Only
- * while the band is on screen; light devices and "reduce motion" skip it.
+ * width at one slow, steady speed (.word-band in globals.css), so the loop
+ * never shows a seam; the second copy is hidden from screen readers so the
+ * list is read once. It used to speed up and lean while the page scrolled;
+ * that looked restless, so it no longer reacts to scrolling.
  */
 export function StoryBand() {
   const { t } = useLanguage();
-  const bandRef = useRef<HTMLElement>(null);
-  const pushRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const band = bandRef.current;
-    const push = pushRef.current;
-    if (!band || !push || prefersLiteMotion()) return;
-
-    // The band's own CSS animation keeps running; scrolling only raises its
-    // playback rate (which never jumps or opens a gap) and leans the words.
-    const run = push.querySelector<HTMLElement>(".word-band")?.getAnimations()[0];
-    let onScreen = false;
-    let frame = 0;
-    let lastY = window.scrollY;
-    let lastT = performance.now();
-    let lastEvent = 0;
-    let target = 0; // latest measured scroll speed, px per ms
-    let speed = 0; // eased speed the look follows
-
-    // Speed is measured in the scroll event: the browser fires it just before
-    // the frame's animation step, so timing it from the step goes wrong.
-    const step = () => {
-      if (performance.now() - lastEvent > 90) target = 0; // scrolling stopped
-      speed += (target - speed) * 0.18;
-      const calm = target === 0 && Math.abs(speed) < 0.004;
-      const lean = calm ? 0 : Math.max(-9, Math.min(9, speed * 4));
-      if (run) run.playbackRate = calm ? 1 : 1 + Math.min(7, Math.abs(speed) * 5);
-      push.style.transform = lean ? `skewX(${(-lean).toFixed(2)}deg)` : "";
-      // Keep running while scrolling or still easing back; stop when calm.
-      frame = onScreen && !calm ? requestAnimationFrame(step) : 0;
-    };
-    const onScroll = () => {
-      const now = performance.now();
-      const y = window.scrollY;
-      if (now > lastT) target = Math.max(-6, Math.min(6, (y - lastY) / (now - lastT)));
-      lastY = y;
-      lastT = now;
-      lastEvent = now;
-      if (onScreen && !frame) frame = requestAnimationFrame(step);
-    };
-
-    const io = new IntersectionObserver(([e]) => {
-      onScreen = e.isIntersecting;
-      // Measure from here, so scrolling done while it was off screen is not
-      // counted as one huge jump.
-      lastY = window.scrollY;
-      lastT = performance.now();
-      if (!onScreen) {
-        // Settle at once when it leaves, rather than racing unseen.
-        target = speed = 0;
-        if (run) run.playbackRate = 1;
-        push.style.transform = "";
-      }
-    });
-    io.observe(band);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
 
   const list = (copy: number) => (
     <ul aria-hidden={copy === 1 || undefined} className="flex shrink-0 items-center gap-[0.6em] pr-[0.6em]">
@@ -118,12 +52,10 @@ export function StoryBand() {
   );
 
   return (
-    <section ref={bandRef} className="relative overflow-hidden border-y border-water-deep/10 bg-cream py-6 md:py-9">
-      <div ref={pushRef} className="w-max">
-        <div className="word-band flex w-max text-[clamp(1.9rem,4.6vw,3.9rem)] leading-[1.15]">
-          {list(0)}
-          {list(1)}
-        </div>
+    <section className="relative overflow-hidden border-y border-water-deep/10 bg-cream py-5 md:py-6">
+      <div className="word-band flex w-max text-[clamp(1.3rem,2.6vw,2.2rem)] leading-[1.15]">
+        {list(0)}
+        {list(1)}
       </div>
     </section>
   );

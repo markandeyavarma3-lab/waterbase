@@ -1,7 +1,7 @@
 // Draws the homepage hero landscape: five SVG layers in public/scene/, stacked
 // and moved at different speeds on scroll (StoryHero). Godavari-delta farmland
 // around Eluru at sunrise: a warm sky with the sun on the horizon, a hazy far
-// tree line, paddy plains with a canal, a drip-irrigated field, and grass in front.
+// tree line, paddy plains watered by rain guns, a drip-irrigated field, and grass in front.
 //
 // The look is soft and painted rather than flat: every hill is a gradient that
 // is lit along its top edge, paddy rows narrow towards the horizon, and things
@@ -208,7 +208,7 @@ let farBody = band(FAR[0], FAR[1], "url(#far)");
 farBody += contour(FAR[0] + 2, FAR[1], "#E6F0E8", 2, ' opacity="0.7"');
 const far = svg(farBody, hillGrad("far", "#C3DCD1", "#D3E5D6"));
 
-// Mid: paddy plains, rows narrowing to the horizon, with a canal and palms on its banks.
+// Mid: paddy plains, rows narrowing to the horizon, with palms and orchard trees.
 const MID = [652, [[8, 0.003, 3], [5, 0.009, 1]]];
 let midBody = band(MID[0], MID[1], "url(#mid)");
 rowOffsets(150, 9).forEach((off, k) => {
@@ -216,20 +216,6 @@ rowOffsets(150, 9).forEach((off, k) => {
   midBody += band(MID[0] + off, waves, k % 2 ? "#B9DD8E" : "#ADD681", ' opacity="0.55"');
   midBody += contour(MID[0] + off, waves, "#E3F2C9", 1 + k * 0.25, ' opacity="0.75"');
 });
-// Canal: runs along the paddy from right of the sun, widening as it comes nearer.
-{
-  const top = [];
-  const bottom = [];
-  for (let x = 880; x <= W + 60; x += 40) {
-    const t = (x - 880) / (W + 60 - 880);
-    const y = ridgeY(x, MID[0] + 18 + t * 34, MID[1]);
-    top.push([x, y]);
-    bottom.push([x, y + 1.5 + 22 * t ** 1.6]);
-  }
-  const back = smooth(bottom.reverse()).replace(/^M/, "L");
-  midBody += `<path d="${smooth(top)} ${back} Z" fill="url(#canal)"/>`;
-  midBody += `<path d="${smooth(top)}" fill="none" stroke="#F6FCFF" stroke-width="2" opacity="0.9"/>`;
-}
 for (const [x, h, lean] of [[90, 150, -10], [210, 118, 8], [330, 96, -6], [1240, 104, 9], [1360, 136, -8], [1500, 168, 7]]) {
   midBody += palm(x, ridgeY(x, ...MID) + 18, h, "#5E9E66", lean, 5);
 }
@@ -237,33 +223,107 @@ for (const [x, r] of [[440, 15], [500, 11], [1130, 12], [1170, 16]]) {
   midBody += tree(x, ridgeY(x, ...MID) + 8, r, "#79AE6E", "#8DBE7C");
 }
 midBody += contour(MID[0], MID[1], "#EEF7D6", 3, ' opacity="0.8"');
-// Canal glints (StoryHero lays canal.svg over mid.svg at the same depth).
-let canalGlints = "";
+// Rain guns (StoryScene lays rainguns.svg over mid.svg at the same depth): five
+// big guns on tripods across the paddy, as on a real farm. Each throws one long
+// arc of water that slowly sweeps to and fro (a part circle, the way a rain gun
+// turns), drops fall from the arc in a curtain, and mist hangs where it lands.
+// A sweep is drawn as the arc foreshortening (scaleX) while the gun turns
+// towards the viewer and back.
+let gunsBody = "";
 {
-  // Same shape as the canal drawn in mid.svg: top edge and widening depth.
-  const lines = [[0.3, 1.4, 7], [0.55, 2, 9.5], [0.8, 2.6, 12]];
-  lines.forEach(([f, wdt, dur], i) => {
-    const pts = [];
-    for (let x = 960; x <= W + 60; x += 40) {
-      const t = (x - 880) / (W + 60 - 880);
-      pts.push([x, ridgeY(x, MID[0] + 18 + t * 34, MID[1]) + (1.5 + 22 * t ** 1.6) * f]);
+  // [x, ground y, size, throw direction (1 = to the right), sweep seconds]
+  const guns = [
+    [175, 724, 1, 1, 11],
+    [480, 701, 0.7, 1, 9.5],
+    [800, 692, 0.62, -1, 12.5],
+    [1100, 703, 0.72, -1, 10],
+    [1430, 726, 1, -1, 13],
+  ];
+  // Point on the cubic Bézier p0..p3 at t.
+  const bez = (p, t) => [0, 1].map((k) => (1 - t) ** 3 * p[0][k] + 3 * (1 - t) ** 2 * t * p[1][k] + 3 * (1 - t) * t ** 2 * p[2][k] + t ** 3 * p[3][k]);
+  guns.forEach(([x, gy, s, dir, secs], i) => {
+    const h = 44 * s; // riser height: the gun sits on top
+    const hubY = gy - h;
+    const L = 250 * s; // how far the water is thrown
+    // Wet ground the sweep covers (still, so it does not sweep itself).
+    gunsBody += `<ellipse cx="${r1(x + dir * 0.6 * L)}" cy="${r1(gy + 2)}" rx="${r1(0.52 * L)}" ry="${r1(9 * s)}" fill="#86BF64" opacity="0.32"/>`;
+    // Tripod and riser.
+    const legTop = gy - h * 0.32;
+    gunsBody += `<circle cx="${x}" cy="${r1(gy - 2 * s)}" r="${r1(2.2 * s)}" fill="#55656B"/>`;
+    gunsBody += `<path d="M${x},${r1(legTop)} L${r1(x - 11 * s)},${gy} M${x},${r1(legTop)} L${r1(x + 11 * s)},${gy} M${x},${r1(legTop)} L${r1(x + 2 * s)},${r1(gy + 3 * s)}" stroke="#5E6E73" stroke-width="${r1(1.6 * s)}" stroke-linecap="round" fill="none"/>`;
+    gunsBody += `<path d="M${x},${gy} L${x},${r1(hubY)}" stroke="#6E7E84" stroke-width="${r1(2.4 * s)}" stroke-linecap="round"/>`;
+    // Everything that turns: drawn around the gun head at (0, 0).
+    const N = [dir * 16 * s, -9.5 * s]; // nozzle
+    const jet = [N, [N[0] + dir * 0.42 * L, N[1] - 0.26 * L], [N[0] + dir * 0.86 * L, N[1] - 0.3 * L], [N[0] + dir * L, h]];
+    const d = `M${r1(jet[0][0])},${r1(jet[0][1])} C${jet.slice(1).map(([a, b]) => `${r1(a)},${r1(b)}`).join(" ")}`;
+    let turn = "";
+    // Water: soft haze, a pale blue edge so the jet shows against the light
+    // sky, a white core fading as the stream breaks up, and pulses running out.
+    // Spray plume: widens as the stream flies and breaks up.
+    const up = [];
+    const down = [];
+    for (let k = 0; k <= 24; k++) {
+      const t = k / 24;
+      const [px, py] = bez(jet, t);
+      const [qx, qy] = bez(jet, Math.min(1, t + 0.01));
+      const len = Math.hypot(qx - px, qy - py) || 1;
+      const [nx, ny] = [-(qy - py) / len, (qx - px) / len];
+      const w = (0.8 + 10 * t ** 1.5) * s;
+      up.push(`${r1(px + nx * w)},${r1(py + ny * w)}`);
+      down.push(`${r1(px - nx * w * 1.2)},${r1(py - ny * w * 1.2)}`);
     }
-    canalGlints += `<path class="glint" style="animation-duration:${dur}s;animation-delay:-${i * 2}s" d="${smooth(pts)}" fill="none" stroke="#FFFFFF" stroke-width="${wdt}" stroke-linecap="round" stroke-dasharray="10 46" opacity="0.85"/>`;
+    turn += `<path d="M${up.join(" L")} L${down.reverse().join(" L")} Z" fill="url(#${dir > 0 ? "plumeR" : "plumeL"})"/>`;
+    // Curtain: the water falling from the far half of the arc to the ground.
+    const curtain = [];
+    for (let k = 0; k <= 12; k++) curtain.push(bez(jet, 0.5 + k * 0.5 / 12));
+    turn += `<path d="M${curtain.map(([a, b]) => `${r1(a)},${r1(b)}`).join(" L")} L${r1(curtain[12][0] + dir * 5 * s)},${r1(h)} L${r1(curtain[0][0] + dir * 5 * s)},${r1(h)} Z" fill="url(#curtain)"/>`;
+    turn += `<path d="${d}" fill="none" stroke="#8FCBEA" stroke-width="${r1(4.6 * s)}" stroke-linecap="round" opacity="0.5"/>`;
+    turn += `<path d="${d}" fill="none" stroke="url(#${dir > 0 ? "jetR" : "jetL"})" stroke-width="${r1(2.6 * s)}" stroke-linecap="round"/>`;
+    turn += `<path class="flow" style="animation-delay:-${r1(i * 0.37)}s" d="${d}" fill="none" stroke="#FFFFFF" stroke-width="${r1(2.8 * s)}" stroke-linecap="round" stroke-dasharray="5 14" opacity="0.9"/>`;
+    // Curtain of drops falling from the far half of the arc.
+    [0.5, 0.58, 0.66, 0.74, 0.81, 0.88, 0.94].forEach((t, k) => {
+      const [px, py] = bez(jet, t);
+      turn += `<path class="rain" style="animation-delay:-${r1((i * 3 + k) * 0.17)}s" d="M${r1(px)},${r1(py)} L${r1(px + dir * 5 * s)},${r1(h)}" stroke="#F4FBFF" stroke-width="${r1(1.6 * s)}" stroke-linecap="round" stroke-dasharray="2.5 7.5" opacity="0.8"/>`;
+    });
+    // The stream breaks into drops near its end: a loose fan that falls away.
+    const rand = rng(31 + i);
+    for (let k = 0; k < 9; k++) {
+      const [px, py] = bez(jet, 0.68 + k * 0.035);
+      const ox = (rand() - 0.5) * 16 * s;
+      const oy = (rand() - 0.3) * 10 * s;
+      turn += `<circle class="drop" style="animation-delay:-${r1(rand() * 1.4)}s" cx="${r1(px + ox)}" cy="${r1(py + oy)}" r="${r1((1 + rand() * 0.9) * s)}" fill="#FFFFFF" opacity="0.85"/>`;
+    }
+    turn += `<ellipse class="mist" style="animation-delay:-${r1(i * 0.6)}s" cx="${r1(N[0] + dir * 0.9 * L)}" cy="${r1(h - 3 * s)}" rx="${r1(0.2 * L)}" ry="${r1(16 * s)}" fill="url(#mist)"/>`;
+    // Gun head: body, barrel and the swinging drive arm.
+    turn += `<path d="M${r1(-dir * 4 * s)},${r1(1.5 * s)} L${r1(N[0])},${r1(N[1])}" stroke="#44545A" stroke-width="${r1(3.8 * s)}" stroke-linecap="round"/>`;
+    turn += `<path d="M${r1(dir * 5 * s)},${r1(-7 * s)} L${r1(dir * 12 * s)},${r1(-12 * s)}" stroke="#44545A" stroke-width="${r1(1.4 * s)}" stroke-linecap="round"/>`;
+    turn += `<circle r="${r1(2.6 * s)}" fill="#3B494E"/>`;
+    gunsBody += `<g transform="translate(${x} ${r1(hubY)})"><g class="sweep" style="animation-duration:${secs}s;animation-delay:-${r1(i * 2.3)}s">${turn}</g></g>`;
   });
 }
-const canal = svg(
+const rainguns = svg(
   `<style>
-     .glint { animation: glint linear infinite; }
-     @keyframes glint { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -280; } }
+     .sweep { transform-origin: 0 0; animation: sweep ease-in-out infinite; }
+     .flow { animation: flow 1.1s linear infinite; }
+     .rain { animation: rain 0.8s linear infinite; }
+     .mist { animation: mist 2.6s ease-in-out infinite alternate; }
+     .drop { transform-box: fill-box; animation: drop 1.4s ease-in infinite; }
+     @keyframes sweep { 0%, 6% { transform: scaleX(1); } 50%, 56% { transform: scaleX(0.4); } 100% { transform: scaleX(1); } }
+     @keyframes flow { to { stroke-dashoffset: -76; } }
+     @keyframes rain { to { stroke-dashoffset: -40; } }
+     @keyframes mist { from { opacity: 0.5; } to { opacity: 0.9; } }
+     @keyframes drop { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translateY(26px); opacity: 0; } }
      ${still}
-   </style>${canalGlints}`
+   </style>${gunsBody}`,
+  `<linearGradient id="jetR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.65" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.15"/></linearGradient>` +
+    `<linearGradient id="jetL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.65" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.15"/></linearGradient>` +
+    `<linearGradient id="plumeR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/><stop offset="0.6" stop-color="#F2FAFE" stop-opacity="0.38"/><stop offset="1" stop-color="#EAF6FC" stop-opacity="0.16"/></linearGradient>` +
+    `<linearGradient id="plumeL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/><stop offset="0.6" stop-color="#F2FAFE" stop-opacity="0.38"/><stop offset="1" stop-color="#EAF6FC" stop-opacity="0.16"/></linearGradient>` +
+    `<linearGradient id="curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.32"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/></linearGradient>` +
+    `<radialGradient id="mist"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>`
 );
 
-const mid = svg(
-  midBody,
-  hillGrad("mid", "#CDE8A4", "#A7D27C") +
-    `<linearGradient id="canal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DDF0F6"/><stop offset="1" stop-color="#8FCBE8"/></linearGradient>`
-);
+const mid = svg(midBody, hillGrad("mid", "#CDE8A4", "#A7D27C"));
 
 // Near: a drip-irrigated field. Rows follow the land and widen towards the viewer.
 const NEAR = [742, [[10, 0.0025, 5], [6, 0.008, 2]]];
@@ -325,7 +385,7 @@ for (const [x, h, lean] of [[70, 150, -9], [190, 112, 7], [632, 92, -7], [972, 1
 const duskridge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${DUSK_H}" preserveAspectRatio="xMidYMax slice">${duskBody}</svg>\n`;
 
 mkdirSync(OUT, { recursive: true });
-for (const [name, content] of Object.entries({ sky, clouds, birds, far, mid, canal, near, front, duskridge })) {
+for (const [name, content] of Object.entries({ sky, clouds, birds, far, mid, rainguns, near, front, duskridge })) {
   writeFileSync(new URL(`${name}.svg`, OUT), content);
   console.log(`${name}.svg  ${(content.length / 1024).toFixed(1)} KB`);
 }

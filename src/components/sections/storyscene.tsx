@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  *
  * Motion:
  *   1. On load, CSS only: the nearer fields rise into place (.scene-rise) and
- *      the clouds wander (.cloud-drift). Birds and canal glints move inside
+ *      the clouds wander (.cloud-drift). Birds and rain guns move inside
  *      their own SVG files.
  *   2. After load, GSAP: while the parent scrolls away the nearer layers sink
  *      faster than the far ones (depth), and on a mouse they drift with the
@@ -21,14 +21,14 @@ import { cn } from "@/lib/utils";
  * Light phones and "reduce motion" keep the still drawing (lib/motionlite.ts).
  */
 // `rise`: the nearer fields rise into place on load. `drift`: clouds wander.
-// Canal glints sit exactly over the paddy, so they share its depth.
+// The rain guns stand on the paddy, so they share its depth.
 const LAYERS = [
   { name: "sky", depth: 0 },
   { name: "clouds", depth: 0.04, drift: true },
   { name: "birds", depth: 0.07 },
   { name: "far", depth: 0.12 },
   { name: "mid", depth: 0.3, rise: true },
-  { name: "canal", depth: 0.3, rise: true },
+  { name: "rainguns", depth: 0.3, rise: true },
   { name: "near", depth: 0.55, rise: true },
   { name: "front", depth: 0.85, rise: true },
 ] as const;

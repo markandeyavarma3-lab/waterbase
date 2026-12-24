@@ -100,32 +100,66 @@ export function WhatsAppFloat() {
         </div>
       ) : null}
 
-      <div className="flex items-center gap-3">
-      {!open ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="wa-float-label rounded-full border border-white/80 bg-white px-3.5 py-2 text-xs font-semibold text-water-deep shadow-lift sm:text-sm"
-        >
-          Need help? <span className="text-[#1EBE5D]">Chat on WhatsApp</span>
-        </button>
-      ) : null}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="wa-menu"
         aria-label={open ? "Close WhatsApp menu" : "Chat on WhatsApp"}
-        className="wa-float-btn group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_28px_rgba(37,211,102,0.38)] transition-[filter,background-color] duration-300 hover:bg-[#1EBE5D] hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 sm:h-16 sm:w-16"
+        className="group relative flex h-16 w-16 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
       >
-        {!open ? <span className="wa-float-ring pointer-events-none absolute inset-0 rounded-full" aria-hidden="true" /> : null}
-        {open ? (
-          <X className="relative h-7 w-7" aria-hidden="true" />
-        ) : (
-          <WhatsAppIcon className="relative h-8 w-8 sm:h-9 sm:w-9" />
-        )}
+        {/* The green circle breathes on its own, so the words stay still. */}
+        <span className="wa-float-core relative flex size-full items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_28px_rgba(37,211,102,0.38)] transition-[filter,background-color] duration-300 group-hover:bg-[#1EBE5D] group-hover:brightness-105">
+          {!open ? <span className="wa-float-ring pointer-events-none absolute inset-0 rounded-full" aria-hidden="true" /> : null}
+          {open ? (
+            <X className="relative h-7 w-7" aria-hidden="true" />
+          ) : (
+            <WhatsAppIcon className="relative h-9 w-9" />
+          )}
+        </span>
+        {/* "Chat on WhatsApp" on a white band curving over the logo, like an
+            upside down U. Part of the button, so tapping the words opens the
+            menu too. After the circle, so its pulse ring passes under the band.
+            Hidden while the menu is open. */}
+        {!open ? <WhatsAppArc /> : null}
       </button>
-      </div>
     </div>
+  );
+}
+
+/**
+ * The curved band above the round button (64px). Drawn in a 124px square
+ * centred on the button: the band's middle runs at radius 45 from the centre,
+ * from 12 degrees below the left side, over the top, to 12 degrees below the
+ * right side. The words sit on a slightly smaller circle so the capitals are
+ * centred in the band.
+ */
+function WhatsAppArc() {
+  return (
+    <svg
+      viewBox="0 0 124 124"
+      className="wa-arc pointer-events-none absolute left-1/2 top-1/2 size-[124px] -translate-x-1/2 -translate-y-1/2 overflow-visible"
+      aria-hidden="true"
+    >
+      <defs>
+        <path id="waarcwords" d="M21.9,70.5 A41,41 0 1,1 102.1,70.5" />
+      </defs>
+      <path
+        d="M18,71.4 A45,45 0 1,1 106,71.4"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="18"
+        strokeLinecap="round"
+        className="wa-arc-band pointer-events-auto"
+      />
+      {/* Centred with letter spacing, not textLength: Chrome centres text
+          stretched by textLength from its unstretched width, off to one side. */}
+      <text className="font-display text-[10.5px] font-bold uppercase tracking-[0.14em]" textAnchor="middle">
+        <textPath href="#waarcwords" startOffset="50%">
+          <tspan fill="#123049">Chat on </tspan>
+          <tspan fill="#15803D">WhatsApp</tspan>
+        </textPath>
+      </text>
+    </svg>
   );
 }
